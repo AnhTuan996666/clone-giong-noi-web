@@ -1,4 +1,5 @@
 // Cài mọi thứ bằng một lệnh: npm run setup
+//   0. Chọn nơi lưu dữ liệu (chỉ hỏi ở lần cài đầu; đổi sau bằng npm run data)
 //   1. Gói Node.js (npm install)
 //   2. Python 3.10–3.13 bản 64-bit (tự cài trên Windows và macOS nếu chưa có)
 //   3. Môi trường .venv và thư viện Python
@@ -7,18 +8,23 @@
 //   6. Build giao diện
 // Chạy lại bao nhiêu lần cũng được: bước nào xong rồi sẽ được bỏ qua hoặc làm nhanh.
 // Bỏ bước tải model: npm run setup -- --bo-model
+// Chọn sẵn chỗ lưu, không hỏi: npm run setup -- --data D:
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { dataDir, readConfig } from "../lib/data-dir.mjs";
+import { askDataDir, normalize, setDataDir } from "./data.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const DATA = path.join(ROOT, "data");
+let DATA = dataDir(ROOT);
 const VENV = path.join(ROOT, ".venv");
 const win = process.platform === "win32";
 const mac = process.platform === "darwin";
-const skipModel = process.argv.includes("--bo-model");
+const args = process.argv.slice(2);
+const skipModel = args.includes("--bo-model");
+const dataArg = args.includes("--data") ? args.slice(args.indexOf("--data") + 1).filter((a) => !a.startsWith("--")).join(" ") : "";
 const VERSIONS = ["3.12", "3.13", "3.11", "3.10"];
 const CHECK = "import sys; sys.exit(0 if (3,10) <= sys.version_info[:2] < (3,14) and sys.maxsize > 2**32 else 1)";
 
@@ -43,6 +49,20 @@ const quiet = (cmd, args) => {
     return false;
   }
 };
+
+// ---------- 0. Nơi lưu dữ liệu ----------
+const firstTime = !readConfig(ROOT).dataDir && !fs.existsSync(DATA);
+if (dataArg || (firstTime && process.stdin.isTTY)) {
+  console.log("\n[0/6] Chọn nơi lưu dữ liệu");
+  try {
+    const target = dataArg ? normalize(dataArg)
+      : await askDataDir({ intro: "Lần cài đầu: chọn ổ đĩa để lưu giọng, bản đọc và model. Đổi sau được bằng: npm run data" });
+    if (target) DATA = await setDataDir(target);
+  } catch (e) {
+    die(e.message);
+  }
+}
+console.log(`Dữ liệu lưu ở: ${DATA}`);
 
 // ---------- 1. Node.js ----------
 title("Cài gói Node.js");
@@ -156,5 +176,6 @@ title("Build giao diện");
 if (!run("npm", ["run", "build"])) die("Build bị lỗi, xem thông báo phía trên.");
 
 fs.mkdirSync(DATA, { recursive: true });
-fs.writeFileSync(path.join(DATA, "da-cai.txt"), `ok ${new Date().toISOString()}\n`);
+// Dấu "đã cài" để chay-web.bat mở thẳng web ở các lần sau.
+fs.writeFileSync(path.join(ROOT, ".da-cai"), `ok ${new Date().toISOString()}\n`);
 console.log("\nĐã cài xong. Chạy web: npm start  rồi mở http://127.0.0.1:3000");
