@@ -6,6 +6,7 @@ from pathlib import Path
 from .media import cut_sample, open_audio, to_mp3, write_wav
 
 PARTS_KEEP = 30 * 60  # giữ các đoạn phát trực tiếp 30 phút để trình phát còn đọc được
+STALE_AFTER = 60 * 60  # file tạm bỏ dở quá 1 giờ (do web bị tắt giữa chừng) thì xoá
 PREVIEW_TEXT = "Xin chào, đây là giọng đọc mẫu. Bạn có thể dùng giọng này để đọc văn bản của mình."
 
 
@@ -39,8 +40,10 @@ class Jobs:
         self._clean_parts(keep=parts)
         preset = bool(m.get("preset"))
         # output_dir: thư mục lưu audio chọn trong trang Cài đặt của web.
+        out = self.cloner.new_output(m.get("output_dir"))
+        _remove_stale(out.parent.glob("*.wav.part"))
         wav = self.cloner.speak(
-            m["text"], m["voice"], self.cloner.new_output(m.get("output_dir")), preset=preset,
+            m["text"], m["voice"], out, preset=preset,
             speed=float(m.get("speed", 1)), pitch=float(m.get("pitch", 0)), volume=float(m.get("volume", 1)),
             trim=bool(m.get("trim", True)), pause=float(m.get("pause", 0.15)),
             progress=lambda done, total: self.report(job, "progress", step=done, total=total),
@@ -65,6 +68,17 @@ class Jobs:
         for old in self.paths.tmp.glob("doan-*"):
             if old != keep and time.time() - old.stat().st_mtime > PARTS_KEEP:
                 shutil.rmtree(old, ignore_errors=True)
+        # Thư mục làm việc của clone và file tải lên còn sót khi web bị tắt giữa chừng.
+        _remove_stale(x for x in self.paths.tmp.iterdir() if not x.name.startswith("doan-"))
+
+
+def _remove_stale(items):
+    for x in items:
+        try:
+            if time.time() - x.stat().st_mtime > STALE_AFTER:
+                shutil.rmtree(x, ignore_errors=True) if x.is_dir() else x.unlink(missing_ok=True)
+        except OSError:
+            pass
 
 
 def explain(e, paths):

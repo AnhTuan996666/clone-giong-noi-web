@@ -67,6 +67,22 @@ class JobsTest(unittest.TestCase):
         self.assertTrue((folder / f"{r['file']}.mp3").exists())
         self.assertFalse(self.paths.outputs.exists())
 
+    def test_speak_removes_files_left_by_a_killed_web(self):
+        import os, time
+        self.paths.outputs.mkdir(parents=True)
+        self.paths.tmp.mkdir(parents=True, exist_ok=True)
+        old_part, new_part = self.paths.outputs / "1.wav.part", self.paths.outputs / "2.wav.part"
+        old_work, old_upload = self.paths.tmp / "viec-cu", self.paths.tmp / "x.tai-len"
+        for f in (old_part, new_part, old_upload):
+            f.write_bytes(b"x")
+        old_work.mkdir()
+        hour_ago = time.time() - 2 * 3600
+        for f in (old_part, old_work, old_upload):
+            os.utime(f, (hour_ago, hour_ago))
+        self.jobs.speak("j8", {"text": "Xin chào.", "voice": "Giọng Mẫu", "preset": True})
+        self.assertEqual([f.exists() for f in (old_part, old_work, old_upload)], [False, False, False])
+        self.assertTrue(new_part.exists())  # có thể là việc khác đang ghi dở
+
     def test_speak_preset_and_unknown_voice(self):
         self.assertIn("file", self.jobs.speak("j3", {"text": "Xin chào.", "voice": "Giọng Mẫu", "preset": True}))
         with self.assertRaises(CloneError):
