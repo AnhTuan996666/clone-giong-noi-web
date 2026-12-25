@@ -20,7 +20,8 @@ Lệnh này tự làm hết, mất vài phút ở lần đầu:
 2. Tìm Python, chưa có thì tự cài
 3. Tạo `.venv` và cài thư viện Python
 4. Tải sẵn model VieNeu-TTS vào `data/model` (thêm `-- --bo-model` để bỏ qua, model sẽ tải khi dùng lần đầu)
-5. Build giao diện
+5. Chép giọng mặc định trong `defaults/` vào `data/`: giọng clone "Phat phap 2" và các bản nghe thử, dùng được ngay không cần clone
+6. Build giao diện
 
 Chạy lại bao nhiêu lần cũng được, bước đã xong thì bỏ qua. Chép thư mục dự án sang máy khác mà có sẵn `.venv` cũ thì lệnh tự tạo lại.
 
@@ -65,6 +66,7 @@ worker/                 Phần Python
   download_model.py     Tải sẵn model, chạy trong npm run setup
   clonegiong/           config, text, dsp, media, cloner, jobs
 scripts/                setup.mjs (npm run setup), test.mjs (npm test)
+defaults/               Giọng clone và bản nghe thử có sẵn, setup chép vào data/
 tests/                  Test Python và model giả (tests/fake)
 data/                   Giọng, kết quả, model và nhật ký. Git bỏ qua thư mục này
 ```
@@ -78,6 +80,10 @@ npm test
 ```
 
 Chạy test phần Python bằng model giả nên chỉ mất vài giây. Muốn thử giao diện mà không cần model thật: đặt biến môi trường `CLONE_FAKE_MODEL=1` rồi `npm run dev`.
+
+## Giọng mặc định
+
+Muốn thêm một giọng clone làm mặc định cho mọi máy: chép file của nó từ `data/voices/` vào `defaults/voices/` rồi commit. Giọng trong `data/` không bao giờ được đẩy lên git. Lưu ý repo đang công khai: ai tải repo cũng dùng được giọng trong `defaults/`.
 
 ## Giọng của người khác
 

@@ -3,7 +3,8 @@
 //   2. Python 3.10–3.13 bản 64-bit (tự cài trên Windows và macOS nếu chưa có)
 //   3. Môi trường .venv và thư viện Python
 //   4. Model VieNeu-TTS (tải sẵn vào data/model)
-//   5. Build giao diện
+//   5. Chép giọng mặc định trong defaults/ vào data/
+//   6. Build giao diện
 // Chạy lại bao nhiêu lần cũng được: bước nào xong rồi sẽ được bỏ qua hoặc làm nhanh.
 // Bỏ bước tải model: npm run setup -- --bo-model
 import { spawnSync } from "node:child_process";
@@ -22,7 +23,7 @@ const VERSIONS = ["3.12", "3.13", "3.11", "3.10"];
 const CHECK = "import sys; sys.exit(0 if (3,10) <= sys.version_info[:2] < (3,14) and sys.maxsize > 2**32 else 1)";
 
 let step = 0;
-const title = (t) => console.log(`\n[${++step}/5] ${t}`);
+const title = (t) => console.log(`\n[${++step}/6] ${t}`);
 const die = (msg) => {
   console.error(`\nLỗi: ${msg}`);
   process.exit(1);
@@ -125,7 +126,32 @@ if (skipModel) {
   die("Tải model bị lỗi. Kiểm tra mạng tới huggingface.co rồi chạy lại: npm run setup (phần đã tải được giữ lại).");
 }
 
-// ---------- 5. Build ----------
+// ---------- 5. Giọng mặc định ----------
+title("Chép giọng mặc định");
+// defaults/voices: giọng đã clone sẵn; defaults/nghe-thu: bản nghe thử để bấm là nghe ngay.
+// Chỉ chép một lần mỗi file: giọng bạn đã xoá thì chạy lại setup cũng không chép lại.
+const seededFile = path.join(DATA, "mac-dinh-da-chep.json");
+const seeded = new Set(fs.existsSync(seededFile) ? JSON.parse(fs.readFileSync(seededFile, "utf8")) : []);
+let copied = 0;
+for (const dir of ["voices", "nghe-thu"]) {
+  const from = path.join(ROOT, "defaults", dir);
+  if (!fs.existsSync(from)) continue;
+  fs.mkdirSync(path.join(DATA, dir), { recursive: true });
+  for (const f of fs.readdirSync(from)) {
+    const key = `${dir}/${f}`;
+    const to = path.join(DATA, dir, f);
+    if (seeded.has(key)) continue;
+    if (!fs.existsSync(to)) {
+      fs.copyFileSync(path.join(from, f), to);
+      copied++;
+    }
+    seeded.add(key);
+  }
+}
+fs.writeFileSync(seededFile, JSON.stringify([...seeded], null, 2));
+console.log(copied ? `Đã chép ${copied} file.` : "Đã có sẵn.");
+
+// ---------- 6. Build ----------
 title("Build giao diện");
 if (!run("npm", ["run", "build"])) die("Build bị lỗi, xem thông báo phía trên.");
 
