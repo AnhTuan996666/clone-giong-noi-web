@@ -102,6 +102,10 @@ class VoiceCloner:
 
     # ---------- Đọc văn bản ----------
 
+    def new_output(self, folder=None):
+        """Đường dẫn WAV cho một bản đọc mới, tên theo thời gian: 20261226-015217-595798.wav."""
+        return Path(folder or self.outputs_dir) / f"{datetime.now():%Y%m%d-%H%M%S-%f}.wav"
+
     def speak(self, text, name, output=None, *, preset=False, speed=1.0, pitch=0.0, volume=1.0,
               trim=True, pause=0.15, progress=None, on_part=None, cancelled=lambda: False):
         """Đọc văn bản, trả về đường dẫn file WAV.
@@ -113,7 +117,7 @@ class VoiceCloner:
         if not parts:
             raise CloneError("Chưa nhập văn bản.")
         voice = self._voice(name, preset)
-        out = Path(output) if output else self.outputs_dir / f"{datetime.now():%Y%m%d-%H%M%S-%f}.wav"
+        out = Path(output) if output else self.new_output()
         out.parent.mkdir(parents=True, exist_ok=True)
         tmp = out.with_name(out.name + ".part")
         try:

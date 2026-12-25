@@ -61,6 +61,12 @@ class JobsTest(unittest.TestCase):
         self.assertEqual(saved["trials"], [r["file"]])
         self.assertTrue(self.paths.model_ready.exists())
 
+    def test_speak_saves_into_chosen_folder(self):
+        folder = Path(self.tmp.name) / "Thư mục của tôi"
+        r = self.jobs.speak("j7", {"text": "Xin chào.", "voice": "Giọng Mẫu", "preset": True, "output_dir": str(folder)})
+        self.assertTrue((folder / f"{r['file']}.mp3").exists())
+        self.assertFalse(self.paths.outputs.exists())
+
     def test_speak_preset_and_unknown_voice(self):
         self.assertIn("file", self.jobs.speak("j3", {"text": "Xin chào.", "voice": "Giọng Mẫu", "preset": True}))
         with self.assertRaises(CloneError):

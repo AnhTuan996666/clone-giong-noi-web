@@ -38,8 +38,9 @@ class Jobs:
         parts.mkdir(parents=True, exist_ok=True)
         self._clean_parts(keep=parts)
         preset = bool(m.get("preset"))
+        # output_dir: thư mục lưu audio chọn trong trang Cài đặt của web.
         wav = self.cloner.speak(
-            m["text"], m["voice"], preset=preset,
+            m["text"], m["voice"], self.cloner.new_output(m.get("output_dir")), preset=preset,
             speed=float(m.get("speed", 1)), pitch=float(m.get("pitch", 0)), volume=float(m.get("volume", 1)),
             trim=bool(m.get("trim", True)), pause=float(m.get("pause", 0.15)),
             progress=lambda done, total: self.report(job, "progress", step=done, total=total),

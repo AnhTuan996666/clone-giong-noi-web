@@ -1,4 +1,5 @@
 import { fail, guard, readJson } from "@/lib/server/http";
+import { outputsDir } from "@/lib/server/paths";
 import { clamp } from "@/lib/server/validate";
 import { runJob } from "@/lib/server/worker";
 
@@ -10,6 +11,7 @@ export const POST = guard(async (req) => {
   return Response.json({
     job: runJob("speak", {
       text, voice, preset: !!preset, trial: !!trial, trim: trim !== false,
+      output_dir: outputsDir(),
       speed: clamp(speed, 0.5, 2, 1),
       pitch: clamp(pitch, -12, 12, 0),
       volume: clamp(volume, 0, 2, 1),

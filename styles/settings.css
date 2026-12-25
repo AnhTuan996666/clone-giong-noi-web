@@ -1,0 +1,20 @@
+/* Trang Cài đặt */
+.settings-page { max-width: 760px; margin: 0 auto; padding: 18px 0 40px; display: grid; gap: 10px; }
+.settings-page h1 { font-size: 24px; }
+.settings-page .sub { color: var(--faint); font-size: 13.5px; margin-bottom: 12px; }
+.setting { padding: 20px 22px; display: grid; gap: 10px; }
+.setting-head { display: flex; gap: 14px; align-items: flex-start; margin-bottom: 6px; }
+.setting-icon { width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; flex: none;
+  background: var(--accent-soft); color: var(--accent); }
+.setting-icon svg { width: 20px; height: 20px; }
+.setting .label { font-weight: 500; font-size: 13.5px; }
+.path-row { display: flex; gap: 8px; }
+.path-row input { flex: 1; min-width: 0; font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 13.5px; }
+.path-row button { flex: none; white-space: nowrap; }
+.path-row button svg, .setting-foot button svg { width: 16px; height: 16px; }
+.setting-meta { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; color: var(--soft); font-size: 13px; }
+.setting-foot { display: flex; align-items: center; gap: 12px; margin-top: 8px; padding-top: 14px; border-top: 1px solid var(--line); }
+.setting-foot .faint { flex: 1; font-size: 12.5px; }
+.setting .ok { display: flex; gap: 6px; align-items: center; color: #1f8a55; font-size: 13.5px; }
+.setting .ok svg { width: 16px; height: 16px; }
+@media (max-width: 720px) { .path-row, .setting-foot { flex-wrap: wrap; } }

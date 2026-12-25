@@ -5,6 +5,7 @@ import useJobRunner from "@/hooks/use-job-runner";
 import useVoices from "@/hooks/use-voices";
 import ClonePage from "./clone/clone-page";
 import JobStatus from "./job-status";
+import SettingsPage from "./settings/settings-page";
 import SpeakPage from "./speak/speak-page";
 import { Icon } from "./ui/icons";
 import VoiceBrowser from "./voices/voice-browser";
@@ -15,9 +16,10 @@ const NAV = [
   { view: "library", label: "Thư viện giọng", icon: Icon.navLibrary },
   { group: "Công cụ" },
   { view: "clone", label: "Clone giọng", icon: Icon.mic },
+  { view: "settings", label: "Cài đặt", icon: Icon.gear },
 ];
 
-// Khung web: thanh bên và ba màn hình Đọc văn bản, Thư viện giọng, Clone giọng.
+// Khung web: thanh bên và các màn hình Đọc văn bản, Thư viện giọng, Clone giọng, Cài đặt.
 export default function AppShell() {
   const [view, setView] = useState("speak");
   const [libTab, setLibTab] = useState("library");
@@ -70,6 +72,9 @@ export default function AppShell() {
               if (v) select(v);
               show("speak");
             }} />
+        </div>
+        <div hidden={view !== "settings"}>
+          <SettingsPage active={view === "settings"} />
         </div>
       </main>
     </div>

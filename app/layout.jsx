@@ -8,6 +8,7 @@ import "@/styles/feedback.css";
 import "@/styles/voices.css";
 import "@/styles/player.css";
 import "@/styles/clone.css";
+import "@/styles/settings.css";
 import "@/styles/responsive.css";
 
 export const metadata = { title: "Clone giọng nói", description: "Đọc văn bản bằng giọng đã clone, chạy trên máy của bạn" };

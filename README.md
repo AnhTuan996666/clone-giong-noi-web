@@ -26,9 +26,13 @@ Lệnh này tự làm hết, mất vài phút ở lần đầu:
 
 Chạy lại bao nhiêu lần cũng được, bước đã xong thì bỏ qua. Chép thư mục dự án sang máy khác mà có sẵn `.venv` cũ thì lệnh tự tạo lại.
 
+## Chọn thư mục lưu audio
+
+Vào **Cài đặt** trên thanh bên → **Thư mục lưu audio**: gõ đường dẫn hoặc bấm **Chọn thư mục…** (mở hộp thoại chọn thư mục của Windows), rồi bấm **Lưu**. Từ đó mọi bản đọc MP3 được lưu thẳng vào thư mục này. Bài đã tạo trước đó vẫn ở chỗ cũ và vẫn nghe, tải, xoá được trong Lịch sử. Nút **Mở thư mục** mở thư mục đó trong Explorer.
+
 ## Đổi chỗ lưu dữ liệu
 
-Thư mục data chứa model (khoảng 600 MB), giọng đã clone và mọi bản đọc, nên sẽ nặng dần. Mặc định nó nằm trong thư mục dự án. Muốn chuyển sang ổ khác:
+Thư mục data chứa model (khoảng 600 MB), giọng đã clone, bản nghe thử, và các bản đọc nếu chưa chọn thư mục audio riêng. Mặc định nó nằm trong thư mục dự án. Muốn chuyển sang ổ khác:
 
 ```bash
 npm run data              # hiện các ổ và dung lượng trống, gõ số để chọn
@@ -56,13 +60,14 @@ Sau khi cài xong, web chạy không cần mạng.
 ```
 app/                    Route của Next.js, chỉ nhận yêu cầu rồi gọi lib/server
   page.jsx, layout.jsx
-  api/                  voices, presets, preview, speak, jobs, audio
+  api/                  voices, presets, preview, speak, jobs, audio, settings
 components/             Giao diện, chia theo màn hình
   app-shell.jsx         Thanh bên và chuyển màn hình
   speak/                Đọc văn bản: khung soạn, cài đặt, lịch sử
   voices/               Thư viện giọng, hộp thoại chọn giọng, nghe thử
   clone/                Clone giọng: chọn file / thu âm, đoạn mẫu, kết quả
   player/               Thanh phát và phát trực tiếp trong lúc tạo
+  settings/             Cài đặt: thư mục lưu audio
   ui/                   Biểu tượng, ảnh giọng, công tắc, thông báo
 hooks/                  Logic dùng chung của giao diện
   use-speak-queue.js    Hàng chờ đọc văn bản, giữ qua F5, phát trực tiếp lần lượt
@@ -72,7 +77,7 @@ hooks/                  Logic dùng chung của giao diện
   use-recorder.js       Thu âm bằng micro
   use-stored.js         useState có lưu vào trình duyệt
 lib/
-  data-dir.mjs          Thư mục data đang ở đâu, dùng chung cho web và script
+  data-dir.mjs          Thư mục data và thư mục audio đang ở đâu (cau-hinh.json), dùng chung cho web và script
   client/               Chạy trên trình duyệt: gọi API, lưu trình duyệt, định dạng
   server/               Chạy trên máy chủ: bật Python, đường dẫn, kiểm tra đầu vào, gửi file
 styles/                 CSS theo từng khu, nạp theo thứ tự trong app/layout.jsx
