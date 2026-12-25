@@ -6,7 +6,6 @@ if errorlevel 1 (
   echo Chua co Node.js. Tai ban LTS tai https://nodejs.org roi mo lai file nay.
   goto end
 )
-if exist ".da-cai" goto run
 if exist "data\da-cai.txt" goto run
 echo Dang cai dat lan dau, vui long doi...
 call npm run setup

@@ -5,6 +5,5 @@ __pycache__/
 .pytest_cache/
 # Giọng nói là dữ liệu cá nhân, không đẩy lên GitHub
 data/
-# Cấu hình riêng của từng máy (nơi lưu data) và dấu đã cài
+# Cài đặt riêng của từng máy (thư mục lưu audio)
 cau-hinh.json
-.da-cai
