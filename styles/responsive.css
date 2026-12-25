@@ -1,0 +1,14 @@
+/* Màn hình hẹp. Nạp sau cùng để đè lên các luật phía trên */
+@media (max-width: 1080px) {
+  .workspace { grid-template-columns: 1fr; }
+  .panel { position: static; height: auto; max-height: 640px; }
+  .editor { height: auto; min-height: 420px; }
+}
+@media (max-width: 720px) {
+  .shell { display: block; }
+  .sidebar { position: static; height: auto; }
+  .nav { display: flex; flex-wrap: wrap; } .nav-label, .side-foot { display: none; }
+  main { padding: 16px 14px; }
+  .page-head { flex-wrap: wrap; }
+  .voice-list li { flex-wrap: wrap; }
+}

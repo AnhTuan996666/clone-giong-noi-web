@@ -1,0 +1,38 @@
+/* Thanh phát phía dưới và phát trực tiếp */
+/* ── Thanh phát phía dưới ────────────────────── */
+:root { --player-h: 92px; }
+.workspace.with-player .editor { height: calc(100dvh - 120px - var(--player-h) - 14px); }
+.workspace.with-player .panel { height: calc(100dvh - 120px - var(--player-h) - 14px); }
+.player { margin-top: 14px; height: var(--player-h); display: grid; grid-template-columns: auto minmax(120px, 1fr) minmax(260px, 2.2fr) auto;
+  align-items: center; gap: 18px; padding: 12px 20px; background: var(--panel); }
+.avatar.xl { width: 64px; height: 64px; border-radius: 12px; font-size: 24px; }
+.player-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 15px; }
+.player-title b { font-weight: 650; }
+.player-mid { display: grid; gap: 4px; justify-items: center; }
+.player-buttons { display: flex; align-items: center; gap: 22px; }
+.icon-btn.big svg { width: 24px; height: 24px; }
+.play-main { width: 44px; height: 44px; border-radius: 50%; border: 0; background: var(--ink); color: #fff; padding: 0; display: grid; place-items: center; }
+.play-main:hover:enabled { background: #33333a; }
+.play-main svg { width: 18px; height: 18px; }
+.player-bar { display: flex; align-items: center; gap: 12px; width: 100%; font-size: 13px; color: var(--soft); font-variant-numeric: tabular-nums; }
+.player-bar input[type="range"] { flex: 1; appearance: none; height: 4px; border-radius: 99px; cursor: pointer;
+  background: linear-gradient(90deg, var(--ink) var(--fill), #dcdce3 var(--fill)); }
+.player-bar input[type="range"]::-webkit-slider-thumb { appearance: none; width: 12px; height: 12px; border-radius: 50%; background: var(--ink); opacity: 0; }
+.player-bar:hover input[type="range"]::-webkit-slider-thumb { opacity: 1; }
+.player-bar input[type="range"]::-moz-range-thumb { width: 10px; height: 10px; border-radius: 50%; background: var(--ink); border: 0; }
+@media (max-width: 1080px) {
+  .workspace.with-player .editor, .workspace.with-player .panel { height: auto; }
+  .player { position: sticky; bottom: 8px; z-index: 4; }
+}
+@media (max-width: 720px) {
+  .player { grid-template-columns: auto 1fr auto; height: auto; }
+  .player-title { display: none; }
+}
+.player.empty .play-main:disabled { background: #d6d6de; }
+.icon-btn.off { color: #c9c9d2; }
+
+/* ── Phát trực tiếp trong lúc tạo ────────────── */
+.live-bar { flex: 1; height: 4px; border-radius: 99px; background: #dcdce3; overflow: hidden; }
+.live-bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent-2)); transition: width .4s; }
+.live-tag { color: var(--accent); font-weight: 600; white-space: nowrap; }
+.player.live { border-color: #d6ccff; }

@@ -1,0 +1,38 @@
+/* Danh sách giọng, hộp thoại chọn giọng, nút nghe thử */
+/* ── Chọn giọng (hộp thoại + trang thư viện) ──── */
+.modal { width: min(940px, calc(100vw - 32px)); height: min(720px, calc(100dvh - 48px)); border: 0; border-radius: 20px;
+  padding: 22px 24px; box-shadow: 0 24px 80px rgba(10, 10, 30, .25); color: var(--ink); }
+.modal[open] { display: flex; flex-direction: column; gap: 14px; }
+.modal::backdrop { background: rgba(20, 20, 28, .45); }
+.modal-head { display: flex; align-items: center; justify-content: space-between; }
+.modal-head h2 { font-size: 21px; font-weight: 700; }
+.browser { display: flex; flex-direction: column; gap: 14px; min-height: 0; flex: 1; }
+.library { padding: 18px 20px; }
+.search { display: flex; align-items: center; gap: 8px; border: 1px solid var(--line); border-radius: 10px; padding: 0 12px; }
+.search svg { width: 16px; height: 16px; color: var(--faint); }
+.search input { flex: 1; border: 0; padding: 9px 0; font: inherit; background: none; outline: none; }
+.search:focus-within { border-color: var(--accent); }
+.voice-list { list-style: none; padding: 0; display: grid; gap: 6px; overflow-y: auto; min-height: 0; }
+.voice-list li { display: flex; align-items: center; gap: 14px; padding: 10px 12px; border-radius: 12px; background: var(--panel); }
+.voice-list li:hover { background: var(--hover); }
+.voice-list li.on { background: var(--accent-soft); }
+.voice-list .voice-info { flex: 1; }
+.star { color: #f5a623; }
+.use { border-radius: 999px; background: var(--ink); color: #fff; border-color: var(--ink); padding: 6px 18px; font-weight: 600; min-width: 112px; }
+.use:hover:enabled { background: #33333a; }
+.use.on { background: var(--accent-2); border-color: var(--accent-2); }
+.use.on:hover:enabled { background: var(--accent); }
+
+/* ── Nút nghe thử trên ảnh giọng ─────────────── */
+.preview-btn { position: relative; padding: 0; border: 0; background: none; border-radius: 12px; flex: none; }
+.preview-btn:hover:enabled { background: none; }
+.preview-icon { position: absolute; inset: 0; display: grid; place-items: center; border-radius: 12px; color: #fff;
+  background: rgba(15, 15, 25, .45); opacity: 0; transition: opacity .15s; }
+.preview-icon svg { width: 20px; height: 20px; }
+.preview-btn:hover .preview-icon, .preview-btn:focus-visible .preview-icon,
+.preview-btn.loading .preview-icon, .preview-btn.playing .preview-icon { opacity: 1; }
+.preview-btn.playing .preview-icon { background: rgba(107, 77, 255, .7); }
+.spinner { width: 18px; height: 18px; border: 2px solid rgba(255, 255, 255, .4); border-top-color: #fff; border-radius: 50%;
+  animation: spin .8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (hover: none) { .preview-icon { opacity: 1; background: rgba(15, 15, 25, .3); } }

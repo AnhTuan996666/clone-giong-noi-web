@@ -1,0 +1,33 @@
+/* Biến màu, chữ, ô nhập và thanh cuộn dùng chung */
+:root {
+  color-scheme: light;
+  --bg: #fff; --card: #fff; --panel: #fafafb; --ink: #17171c; --soft: #5f5f6b; --faint: #9b9ba6;
+  --line: #e9e9ee; --hover: #f3f3f6; --accent: #6b4dff; --accent-2: #8f74ff; --accent-soft: #f0ecff;
+  --red: #c8341f; --radius: 14px;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 14.5px/1.55 "Inter", "Segoe UI", system-ui, sans-serif; }
+h1, h2, h3, p, ul { margin: 0; }
+h1 { font-size: 26px; line-height: 1.25; font-weight: 700; letter-spacing: -.01em; }
+h2 { font-size: 16px; font-weight: 650; }
+h3 { font-size: 14.5px; font-weight: 600; }
+svg { flex: none; }
+
+input[type="text"] { font: inherit; color: inherit; width: 100%; border: 1px solid var(--line);
+  border-radius: 10px; padding: 10px 12px; background: var(--card); }
+input[type="text"]:focus-visible { outline: 2px solid var(--accent); outline-offset: 0; border-color: transparent; }
+::placeholder { color: var(--faint); }
+input[type="file"] { position: absolute; width: 1px; height: 1px; opacity: 0; }
+input[type="checkbox"] { accent-color: var(--accent); }
+.check { display: flex; gap: 10px; align-items: baseline; color: var(--soft); }
+.row { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; }
+.hint { color: var(--soft); font-size: 13px; }
+.settings > .hint { color: var(--faint); font-size: 12px; }
+.error { color: var(--red); }
+/* ── Thanh cuộn mảnh ─────────────────────────── */
+.settings, .history, .voice-list, .editor textarea { scrollbar-width: thin; scrollbar-color: #d5d5dd transparent; }
+:is(.settings, .history, .voice-list, .editor textarea)::-webkit-scrollbar { width: 6px; }
+:is(.settings, .history, .voice-list, .editor textarea)::-webkit-scrollbar-thumb { background: #d5d5dd; border-radius: 99px; }
+:is(.settings, .history, .voice-list, .editor textarea)::-webkit-scrollbar-thumb:hover { background: #b9b9c4; }
+:is(.settings, .history, .voice-list, .editor textarea)::-webkit-scrollbar-track { background: transparent; }

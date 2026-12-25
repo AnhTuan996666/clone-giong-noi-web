@@ -1,0 +1,51 @@
+/* Trang Clone giọng */
+/* ── Trang Clone giọng ───────────────────────── */
+.clone-page { max-width: 760px; margin: 0 auto; padding: 18px 0 40px; display: grid; gap: 10px; }
+.clone-page h1 { font-size: 24px; }
+.clone-page .sub { color: var(--faint); font-size: 13.5px; margin-bottom: 16px; }
+.clone-page .label { font-weight: 500; font-size: 14.5px; margin-top: 14px; }
+.faint { color: var(--faint); font-weight: 400; font-size: 13px; }
+.import { display: grid; grid-template-columns: 1.65fr auto 1fr; gap: 14px; align-items: stretch; }
+.drop, .rec-box { min-height: 180px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+  border-radius: 12px; background: #f6f7f9; text-align: center; cursor: pointer; padding: 18px; }
+.drop { border: 1.5px dashed #dcdde3; }
+.drop:hover, .drop.over { border-color: var(--accent); background: var(--accent-soft); }
+.drop.off { cursor: default; opacity: .6; }
+.rec-box { border: 1px solid var(--line); background: #fafafb; }
+.rec-box:hover:enabled { border-color: #d6ccff; background: #fbfaff; }
+.rec-box.rec { border-color: var(--red); background: #fdf0ee; }
+.rec-box.rec .drop-icon { color: var(--red); }
+.drop b, .rec-box b { font-weight: 500; font-size: 14px; }
+.drop small, .rec-box small { color: var(--faint); font-size: 11.5px; }
+.drop-icon { color: var(--accent); }
+.drop-icon svg { width: 30px; height: 30px; }
+.or { position: relative; display: grid; place-items: center; width: 34px; color: var(--faint); font-size: 12px; }
+.or::before { content: ""; position: absolute; inset: 0 50%; border-left: 1px solid var(--line); }
+.or span { position: relative; background: var(--bg); padding: 4px 0; }
+.tips { display: flex; gap: 12px; background: #f6f7f9; border-radius: 10px; padding: 14px 16px; color: var(--faint); font-size: 12.5px; }
+.tips p + p { margin-top: 10px; }
+.tip-icon svg, .tip svg { width: 16px; height: 16px; }
+.tip { color: var(--accent); display: inline-flex; }
+.sample-card { display: grid; gap: 10px; background: #f6f7f9; border-radius: 10px; padding: 12px; }
+.sample-card input[type="range"] { accent-color: var(--accent); }
+.adv { display: grid; gap: 10px; }
+.adv-toggle { display: flex; align-items: center; gap: 10px; font-size: 13.5px; color: var(--soft); cursor: pointer; width: fit-content; }
+.adv-toggle input { appearance: none; flex: none; width: 28px; height: 16px; border-radius: 99px; background: #d9d9e0; position: relative;
+  cursor: pointer; margin: 0; transition: background .15s; }
+.adv-toggle input::after { content: ""; position: absolute; top: 2px; left: 2px; width: 12px; height: 12px; border-radius: 50%;
+  background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, .2); transition: transform .15s; }
+.adv-toggle input:checked { background: var(--accent); }
+.adv-toggle input:checked::after { transform: translateX(12px); }
+.preview-box { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px 8px; display: grid; gap: 6px; }
+.preview-box:focus-within { border-color: var(--accent); }
+.preview-box textarea { border: 0; padding: 0; resize: none; min-height: 64px; font: inherit; font-size: 13.5px; font-weight: 500; outline: none; background: none; }
+.preview-box .row { justify-content: space-between; }
+.consent { font-size: 12.5px; line-height: 1.7; margin-top: 10px; }
+.clone-foot { display: flex; justify-content: flex-end; align-items: center; gap: 16px; margin-top: 12px; }
+.clone-results { margin-top: 26px; display: grid; gap: 10px; }
+.empty-results { font-size: 14.5px; font-weight: 500; color: var(--soft); }
+.result-card { display: flex; align-items: center; gap: 14px; border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+.result-main { flex: 1; display: grid; gap: 6px; min-width: 0; }
+.result-main small { display: inline-flex; align-items: center; gap: 8px; }
+.result-main .spinner { width: 14px; height: 14px; }
+@media (max-width: 720px) { .import { grid-template-columns: 1fr; } .or { width: auto; height: 20px; } .or::before { inset: 50% 0; border-left: 0; border-top: 1px solid var(--line); } }

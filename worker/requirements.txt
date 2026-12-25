@@ -1,0 +1,3 @@
+vieneu==3.9.0
+av
+audiotsm==0.1.2
