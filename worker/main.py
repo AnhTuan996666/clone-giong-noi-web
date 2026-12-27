@@ -1,4 +1,4 @@
-"""Tiến trình Python do Node.js bật (lib/server/worker.js).
+"""Tiến trình Python do Node.js bật (src/lib/server/worker.ts).
 
 Giao thức: mỗi dòng một JSON.
   vào  {"id", "cmd": "clone" | "speak" | "preview" | "cancel", ...tham số}

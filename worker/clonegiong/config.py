@@ -1,6 +1,6 @@
 """Đường dẫn trong thư mục data và cài đặt cho Hugging Face.
 
-Tên thư mục phải khớp với lib/server/paths.js bên Node.js.
+Tên thư mục phải khớp với src/lib/server/paths.ts bên Node.js.
 Gọi setup() trước khi nạp vieneu để model được lưu vào data/model.
 """
 import os

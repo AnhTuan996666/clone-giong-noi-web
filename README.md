@@ -43,48 +43,71 @@ Sau khi cài xong, web chạy không cần mạng.
 
 ## Cấu trúc
 
+Code web nằm trong `src/`, viết bằng TypeScript, chia lớp rõ ràng:
+**component** chỉ hiển thị → **hook** chứa logic → **store** (Zustand) giữ trạng thái → **service** gọi API.
+Component không gọi `fetch` trực tiếp, mọi lời gọi API đi qua `src/services`.
+
 ```
-app/                    Route của Next.js, chỉ nhận yêu cầu rồi gọi lib/server
-  page.jsx, layout.jsx
-  api/                  voices, presets, preview, speak, jobs, audio, settings
-components/             Giao diện, chia theo màn hình
-  app-shell.jsx         Thanh bên và chuyển màn hình
-  speak/                Đọc văn bản: khung soạn, cài đặt, lịch sử
-  voices/               Thư viện giọng, hộp thoại chọn giọng, nghe thử
-  clone/                Clone giọng: chọn file / thu âm, đoạn mẫu, kết quả
-  player/               Thanh phát và phát trực tiếp trong lúc tạo
-  settings/             Cài đặt: thư mục lưu audio
-  ui/                   Biểu tượng, ảnh giọng, công tắc, thông báo
-hooks/                  Logic dùng chung của giao diện
-  use-speak-queue.js    Hàng chờ đọc văn bản, giữ qua F5, phát trực tiếp lần lượt
-  use-voices.js         Danh sách giọng và giọng đang chọn
-  use-job-runner.js     Chạy và theo dõi việc nền (clone)
-  use-voice-preview.js  Nghe thử giọng
-  use-recorder.js       Thu âm bằng micro
-  use-stored.js         useState có lưu vào trình duyệt
-lib/
-  client/               Chạy trên trình duyệt: gọi API, lưu trình duyệt, định dạng
-  server/               Chạy trên máy chủ: bật Python, đường dẫn, cài đặt (cau-hinh.json), kiểm tra đầu vào, gửi file
-styles/                 CSS theo từng khu, nạp theo thứ tự trong app/layout.jsx
-worker/                 Phần Python
-  main.py               Tiến trình do Node.js bật, nhận việc qua stdin, trả kết quả qua stdout
-  download_model.py     Tải sẵn model, chạy trong npm run setup
-  clonegiong/           config, text, dsp, media, cloner, jobs
-scripts/                setup.mjs (npm run setup), test.mjs (npm test)
-defaults/               Giọng clone và bản nghe thử có sẵn, setup chép vào data/
-tests/                  Test Python và model giả (tests/fake)
-data/                   Giọng, kết quả, model và nhật ký. Git bỏ qua thư mục này
+src/
+  app/                    Mỗi trang một route của Next.js
+    page.tsx              /          Đọc văn bản
+    _components/          Thành phần riêng trang Đọc: Editor, SettingsPanel, HistoryPanel
+    library/page.tsx      /library   Thư viện giọng
+    clone/page.tsx        /clone     Clone giọng
+    clone/_components/    SampleSource, SampleCard, CloneResults
+    settings/page.tsx     /settings  Thư mục lưu audio
+    layout.tsx            Khung chung (AppShell) và CSS
+    api/                  voices, presets, preview, speak, jobs, audio, settings: chỉ nhận yêu cầu rồi gọi lib/server
+  components/             Thành phần dùng chung
+    layout/               AppShell (thanh bên, thanh phát, theo dõi hàng chờ), Sidebar
+    player/               Player, LivePlayer (phát trực tiếp lúc đang tạo), PlayerBar, PlayerProvider
+    voices/               VoiceBrowser, VoicePicker, PreviewButton
+    ui/                   Icon, Avatar, Toggle, Notice
+    TaskStatus.tsx        Tiến độ việc nền và thông báo
+  hooks/                  Logic của giao diện
+    use-speak-actions.ts  Tạo, phát, xoá bài ở trang Đọc
+    use-queue-sync.ts     Hỏi tiến độ hàng chờ với máy chủ, tự phát bài kế
+    use-clone-form.ts     Toàn bộ logic trang Clone
+    use-output-folder.ts  Trang Cài đặt
+    use-voices.ts         Danh sách giọng, xoá giọng
+    use-voice-preview.ts  Nghe thử giọng
+    use-recorder.ts       Thu âm bằng micro
+  stores/                 Trạng thái chung (Zustand), một store một mảng
+    app-store.ts          Thông báo, việc nền đang chạy, tab đang mở
+    voice-store.ts        Giọng và giọng đang chọn
+    editor-store.ts       Văn bản đang soạn, tốc độ / cao độ / âm lượng
+    history-store.ts      Lịch sử và bài đang nạp trong thanh phát
+    queue-store.ts        Hàng chờ đọc và phát trực tiếp lần lượt
+    clone-store.ts        Form Clone, giữ khi chuyển trang
+    persist.ts            Lưu một số trường vào trình duyệt để F5 không mất
+  services/               Gọi API: api-client.ts (dùng chung), voices-api, speech-api, jobs-api, settings-api
+  lib/
+    types.ts              Kiểu dữ liệu dùng chung
+    constants.ts          Hằng số: đường dẫn trang, giới hạn (máy chủ dùng chung để kiểm tra lại)
+    format.ts, storage.ts Định dạng giờ / dung lượng, đọc ghi trình duyệt
+    server/               Chạy trên máy chủ: bật Python, đường dẫn, cài đặt (cau-hinh.json), kiểm tra đầu vào, gửi file
+  styles/                 CSS theo từng khu, nạp theo thứ tự trong app/layout.tsx
+worker/                   Phần Python
+  main.py                 Tiến trình do Node.js bật, nhận việc qua stdin, trả kết quả qua stdout
+  download_model.py       Tải sẵn model, chạy trong npm run setup
+  clonegiong/             config, text, dsp, media, cloner, jobs
+scripts/                  setup.mjs (npm run setup), test.mjs (npm test)
+defaults/                 Giọng clone và bản nghe thử có sẵn, setup chép vào data/
+tests/                    Test Python và model giả (tests/fake)
+data/                     Giọng, kết quả, model và nhật ký. Git bỏ qua thư mục này
 ```
 
-Luồng một lần đọc văn bản: `components/speak` → `POST /api/speak` → `lib/server/worker.js` gửi việc cho `worker/main.py` → `clonegiong/jobs.py` đọc từng đoạn, ghi vào `data/tam/doan-<mã>/` để phát trực tiếp → xong thì lưu MP3 vào `data/outputs`.
+Luồng một lần đọc văn bản: `useSpeakActions` → `queue-store.enqueue` → `services/speech-api` → `POST /api/speak` → `lib/server/worker.ts` gửi việc cho `worker/main.py` → `clonegiong/jobs.py` đọc từng đoạn, ghi vào `data/tam/doan-<mã>/` để phát trực tiếp → xong thì lưu MP3 vào thư mục đã chọn. Trong lúc đó `useQueueSync` hỏi tiến độ và `LivePlayer` phát các đoạn đã xong.
 
 ## Kiểm thử
 
 ```bash
-npm test
+npm test          # test phần Python, dùng model giả nên chỉ mất vài giây
+npm run lint      # ESLint
+npm run typecheck # kiểm tra kiểu TypeScript
 ```
 
-Chạy test phần Python bằng model giả nên chỉ mất vài giây. Muốn thử giao diện mà không cần model thật: đặt biến môi trường `CLONE_FAKE_MODEL=1` rồi `npm run dev`.
+Muốn thử giao diện mà không cần model thật: đặt biến môi trường `CLONE_FAKE_MODEL=1` rồi `npm run dev`.
 
 ## Giọng mặc định
 

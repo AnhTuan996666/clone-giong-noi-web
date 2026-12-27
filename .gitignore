@@ -7,3 +7,7 @@ __pycache__/
 data/
 # Cài đặt riêng của từng máy (thư mục lưu audio)
 cau-hinh.json
+
+# TypeScript
+next-env.d.ts
+*.tsbuildinfo
