@@ -25,5 +25,3 @@ export const deleteVoice = (id: string) => apiFetch(`/api/voices/${id}`, { metho
 /** Nghe thử: { file } nếu đã có sẵn, hoặc { job } nếu máy cần đọc. */
 export const createPreview = (voice: Voice) =>
   apiFetch<{ file?: string; job?: string }>("/api/preview", { method: "POST", json: { voice: voice.name, preset: voice.preset } });
-
-export const getPreviewUrl = (file: string) => `/api/preview/${file}`;

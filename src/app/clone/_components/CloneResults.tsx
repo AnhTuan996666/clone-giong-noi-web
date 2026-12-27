@@ -1,7 +1,7 @@
 "use client";
 
 import { Avatar } from "@/components/ui";
-import { getAudioUrl } from "@/services/speech-api";
+import { getAudioUrl } from "@/lib/media-urls";
 import type { CloneResult } from "@/stores/clone-store";
 
 interface CloneResultsProps {

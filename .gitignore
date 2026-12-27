@@ -11,3 +11,6 @@ cau-hinh.json
 # TypeScript
 next-env.d.ts
 *.tsbuildinfo
+
+# Cài đặt Claude Code riêng của máy này
+.claude/settings.local.json

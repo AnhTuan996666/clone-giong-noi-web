@@ -10,7 +10,6 @@ export const createSpeech = (request: SpeakRequest | { text: string; voice: stri
 /** Xoá bản đọc, cả file trên ổ. */
 export const deleteAudio = (file: string) => apiFetch(`/api/audio/${file}`, { method: "DELETE" });
 
-export const getAudioUrl = (file: string, download = false) => `/api/audio/${file}.mp3${download ? "?tai" : ""}`;
 
 /** Đoạn thứ n đã đọc xong của một việc đang chạy, để phát trực tiếp. null nếu chưa có. */
 export const getLivePart = (job: string, n: number) => apiFetchBinary(`/api/jobs/${job}/parts/${n}`);

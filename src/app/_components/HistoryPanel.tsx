@@ -3,7 +3,7 @@
 import type { HistoryItem, QueueItem } from "@/lib/types";
 import { dayLabel, hour } from "@/lib/format";
 import { Icon } from "@/components/ui";
-import { getAudioUrl } from "@/services/speech-api";
+import { getAudioUrl } from "@/lib/media-urls";
 import { useHistoryStore } from "@/stores/history-store";
 import { useQueueStore } from "@/stores/queue-store";
 import { usePick } from "@/hooks/use-pick";

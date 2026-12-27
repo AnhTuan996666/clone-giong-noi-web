@@ -4,7 +4,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { Voice } from "@/lib/types";
 import { errorMessage } from "@/lib/utils";
 import { waitForJob } from "@/services/jobs-api";
-import { getPreviewUrl, createPreview } from "@/services/voices-api";
+import { getPreviewUrl } from "@/lib/media-urls";
+import { createPreview } from "@/services/voices-api";
 
 export interface PreviewState {
   id: string | null;

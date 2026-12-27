@@ -3,7 +3,7 @@
 import type { Ref } from "react";
 import type { HistoryItem, LiveStream, PlayerHandle } from "@/lib/types";
 import { useAudioFile } from "@/hooks/use-audio-file";
-import { getAudioUrl } from "@/services/speech-api";
+import { getAudioUrl } from "@/lib/media-urls";
 import { Icon } from "../ui";
 import { LivePlayer } from "./LivePlayer";
 import { PlayerFrame, TimeBar } from "./PlayerFrame";
