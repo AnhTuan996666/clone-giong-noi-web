@@ -23,7 +23,7 @@ export function useSpeakActions() {
       await useQueueStore.getState().enqueue({ text, voice: voice.name, preset: voice.preset, ...settings });
       return true;
     } catch (e) {
-      fail((e as Error).message);
+      fail(e);
       return false;
     }
   };
@@ -37,7 +37,7 @@ export function useSpeakActions() {
   };
 
   const remove = (item: HistoryItem) => {
-    useHistoryStore.getState().deleteItem(item).catch((e: Error) => fail(e.message));
+    useHistoryStore.getState().deleteItem(item).catch(fail);
   };
 
   return { generate, play, remove };

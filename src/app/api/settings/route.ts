@@ -1,10 +1,7 @@
-import { guard, readJson } from "@/lib/server/http";
+import { readJson, route } from "@/lib/server/http";
 import { getSettings, setOutputDir } from "@/lib/server/settings";
 
-export const GET = guard(async () => Response.json(getSettings()));
+export const GET = route(() => getSettings());
 
 // { outputDir }: thư mục lưu audio mới.
-export const PUT = guard(async (req) => {
-  const { outputDir } = await readJson(req);
-  return Response.json(setOutputDir(outputDir));
-});
+export const PUT = route(async (req) => setOutputDir((await readJson(req)).outputDir));

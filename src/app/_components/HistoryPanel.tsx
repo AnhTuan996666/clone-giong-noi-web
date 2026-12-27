@@ -1,12 +1,12 @@
 "use client";
 
-import { useShallow } from "zustand/react/shallow";
 import type { HistoryItem, QueueItem } from "@/lib/types";
 import { dayLabel, hour } from "@/lib/format";
 import { Icon } from "@/components/ui";
 import { audioUrl } from "@/services/speech-api";
 import { useHistoryStore } from "@/stores/history-store";
 import { useQueueStore } from "@/stores/queue-store";
+import { usePick } from "@/stores/use-pick";
 
 interface HistoryPanelProps {
   hidden: boolean;
@@ -18,12 +18,8 @@ interface HistoryPanelProps {
 
 // Tab Lịch sử: các bài đang tạo / đang chờ ở trên, các bản đã đọc nhóm theo ngày ở dưới.
 export function HistoryPanel({ hidden, onPlay, onRemove, onRestore }: HistoryPanelProps) {
-  const { queue, streamId, listen, cancel } = useQueueStore(useShallow((s) => ({
-    queue: s.queue, streamId: s.streamId, listen: s.listen, cancel: s.cancel,
-  })));
-  const { history, current, playing } = useHistoryStore(useShallow((s) => ({
-    history: s.history, current: s.current, playing: s.playing,
-  })));
+  const { queue, streamId, listen, cancel } = usePick(useQueueStore, "queue", "streamId", "listen", "cancel");
+  const { history, current, playing } = usePick(useHistoryStore, "history", "current", "playing");
 
   return (
     <div className="history" hidden={hidden}>

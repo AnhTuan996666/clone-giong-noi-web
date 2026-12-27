@@ -18,7 +18,7 @@ export const CLONE_LIMITS = {
   trialMax: 300,
   nameMax: 60,
   fastPace: 1.3, // nhịp khi bật "Đọc nhanh hơn"
-  maxPace: 1.6,
+  pace: { min: 1, max: 1.6, default: 1 },
 } as const;
 
 export const SPEAK_LIMITS = {

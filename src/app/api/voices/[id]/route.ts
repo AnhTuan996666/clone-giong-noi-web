@@ -1,10 +1,8 @@
-import { fail, guard } from "@/lib/server/http";
-import { isHexId } from "@/lib/server/validate";
+import { route } from "@/lib/server/http";
+import { ensure, isHexId } from "@/lib/server/validate";
 import { removeVoice } from "@/lib/server/voices";
 
-export const DELETE = guard<{ id: string }>(async (_req, { params }) => {
-  const { id } = await params;
-  if (!isHexId(id)) return fail("Giọng không hợp lệ.");
+export const DELETE = route<{ id: string }>(async (_req, { id }) => {
+  ensure(isHexId(id), "Giọng không hợp lệ.");
   await removeVoice(id);
-  return Response.json({ ok: true });
 });

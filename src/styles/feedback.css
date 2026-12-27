@@ -1,5 +1,4 @@
 /* Tiến độ, thông báo, thông báo nổi */
-/* ── Tiến độ / thông báo ─────────────────────── */
 .status { margin-top: 12px; overflow-wrap: anywhere; display: grid; gap: 8px; }
 .status:empty { display: none; }
 .status .card { padding: 12px 16px; display: grid; gap: 10px; }

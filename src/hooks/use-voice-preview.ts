@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Voice } from "@/lib/types";
+import { errorMessage } from "@/lib/utils";
 import { waitJob } from "@/services/jobs-api";
 import { previewUrl, requestPreview } from "@/services/voices-api";
 
@@ -22,11 +23,15 @@ export function useVoicePreview(active = true) {
   const player = useRef<HTMLAudioElement | null>(null);
   const wanted = useRef<string | null>(null); // giọng người dùng đang muốn nghe; đổi ý thì bỏ kết quả cũ
 
-  const stop = useCallback(() => {
+  /** Tắt tiếng và bỏ yêu cầu đang chờ. */
+  const silence = useCallback(() => {
     wanted.current = null;
     player.current?.pause();
-    setState(IDLE);
   }, []);
+  const stop = useCallback(() => {
+    silence();
+    setState(IDLE);
+  }, [silence]);
 
   // Bị tắt (vd. đóng hộp thoại): về trạng thái nghỉ ngay trong lúc render, còn tiếng thì dừng trong effect.
   const [wasActive, setWasActive] = useState(active);
@@ -34,15 +39,8 @@ export function useVoicePreview(active = true) {
     setWasActive(active);
     if (!active) setState(IDLE);
   }
-  useEffect(() => {
-    if (active) return;
-    wanted.current = null;
-    player.current?.pause();
-  }, [active]);
-  useEffect(() => () => {
-    wanted.current = null;
-    player.current?.pause();
-  }, []);
+  useEffect(() => { if (!active) silence(); }, [active, silence]);
+  useEffect(() => silence, [silence]);
 
   const toggle = async (voice: Voice) => {
     if (state.id === voice.id && state.status !== "error") return stop();
@@ -59,7 +57,7 @@ export function useVoicePreview(active = true) {
       await audio.play();
       setState({ id: voice.id, status: "playing" });
     } catch (e) {
-      if (still()) setState({ id: voice.id, status: "error", message: (e as Error).message });
+      if (still()) setState({ id: voice.id, status: "error", message: errorMessage(e) });
     }
   };
 

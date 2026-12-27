@@ -1,5 +1,4 @@
 /* Khung trang: thanh bên, vùng chính, tiêu đề */
-/* ── Khung chính ─────────────────────────────── */
 .shell { display: grid; grid-template-columns: 236px minmax(0, 1fr); min-height: 100dvh; }
 .sidebar { padding: 16px 10px; display: flex; flex-direction: column; gap: 14px; position: sticky; top: 0; height: 100dvh; }
 .brand { display: flex; align-items: center; gap: 10px; padding: 0 8px 8px; font-weight: 800; font-size: 17px; letter-spacing: .01em; }
@@ -29,3 +28,7 @@ main { padding: 22px 28px 32px 22px; min-width: 0; }
   border-radius: 5px; padding: 1px 6px; }
 
 .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); }
+/* Trang hẹp ở giữa: Clone, Cài đặt */
+.clone-page, .settings-page { max-width: 760px; margin: 0 auto; padding: 18px 0 40px; display: grid; gap: 10px; }
+.clone-page h1, .settings-page h1 { font-size: 24px; }
+.clone-page .sub, .settings-page .sub { color: var(--faint); font-size: 13.5px; margin-bottom: 12px; }

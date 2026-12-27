@@ -1,12 +1,13 @@
 "use client";
 
-import { useShallow } from "zustand/react/shallow";
 import { CLONE_LIMITS } from "@/lib/constants";
+import { errorMessage } from "@/lib/utils";
 import { waitJob } from "@/services/jobs-api";
 import { speak } from "@/services/speech-api";
 import { cloneVoice } from "@/services/voices-api";
 import { selectBusy, useAppStore } from "@/stores/app-store";
 import { useCloneStore } from "@/stores/clone-store";
+import { usePick } from "@/stores/use-pick";
 import { useVoiceStore } from "@/stores/voice-store";
 import { useRecorder } from "./use-recorder";
 
@@ -15,11 +16,9 @@ import { useRecorder } from "./use-recorder";
  * rồi đọc thử bằng giọng mới. Dữ liệu nằm trong stores/clone-store; component chỉ việc hiển thị.
  */
 export function useCloneForm() {
-  const form = useCloneStore(useShallow((s) => ({
-    sample: s.sample, start: s.start, name: s.name, consent: s.consent, denoise: s.denoise,
-    fast: s.fast, trial: s.trial, error: s.error, results: s.results,
-  })));
-  const { update, setSample, removeSample } = useCloneStore.getState();
+  const form = usePick(useCloneStore, "sample", "start", "name", "consent", "denoise", "fast", "trial", "error", "results",
+    "update", "setSample", "removeSample");
+  const { update, setSample } = form;
   const busy = useAppStore(selectBusy);
 
   const pace = form.fast ? CLONE_LIMITS.fastPace : 1;
@@ -43,7 +42,7 @@ export function useCloneForm() {
       const done = await waitJob(job);
       updateResult(voice, { status: "done", file: done?.file });
     } catch (e) {
-      updateResult(voice, { status: "error", message: (e as Error).message });
+      updateResult(voice, { status: "error", message: errorMessage(e) });
     }
   };
 
@@ -67,7 +66,7 @@ export function useCloneForm() {
   return {
     ...form,
     span, short, busy, canClone, recorder,
-    update, removeSample, clone,
+    clone,
     loadFile: (file: File) => setSample(file, file.name),
     setMeasured: (seconds: number) => {
       const { sample } = useCloneStore.getState();

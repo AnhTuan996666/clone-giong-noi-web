@@ -17,9 +17,9 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     hydrateStores(); // nạp dữ liệu đã lưu trong trình duyệt trước khi chọn giọng
-    useVoiceStore.getState().fetchVoices().catch((e: Error) => {
+    useVoiceStore.getState().fetchVoices().catch((e) => {
       useVoiceStore.setState({ voices: [] });
-      useAppStore.getState().fail(e.message);
+      useAppStore.getState().fail(e);
     });
   }, []);
 

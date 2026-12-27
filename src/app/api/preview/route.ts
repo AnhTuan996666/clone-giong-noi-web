@@ -1,20 +1,22 @@
-import { fail, guard, readJson } from "@/lib/server/http";
+import { readJson, route } from "@/lib/server/http";
+import { keepAlive } from "@/lib/server/keep-alive";
 import { hasPreview, previewKey } from "@/lib/server/previews";
+import { requireText } from "@/lib/server/validate";
 import { getJob, runJob } from "@/lib/server/worker";
 
 // Không tạo hai lần cùng lúc cho một giọng nếu người dùng bấm liên tục.
-const g = globalThis as typeof globalThis & { __cloneGiongPreview?: Map<string, string> };
-const pending = (g.__cloneGiongPreview ??= new Map());
+const pending = keepAlive("preview", () => new Map<string, string>());
 
 // Có sẵn bản nghe thử thì trả { file }, chưa có thì tạo và trả { job }.
-export const POST = guard(async (req) => {
-  const { voice, preset } = await readJson(req);
-  if (typeof voice !== "string" || !voice) return fail("Chưa chọn giọng.");
-  const key = previewKey(voice, !!preset);
-  if (await hasPreview(key)) return Response.json({ file: key });
+export const POST = route(async (req) => {
+  const body = await readJson(req);
+  const voice = requireText(body.voice, "Chưa chọn giọng.");
+  const preset = !!body.preset;
+  const key = previewKey(voice, preset);
+  if (await hasPreview(key)) return { file: key };
   const running = pending.get(key);
-  if (running && getJob(running)?.status === "running") return Response.json({ job: running });
-  const job = runJob("preview", { voice, preset: !!preset, key });
+  if (running && getJob(running)?.status === "running") return { job: running };
+  const job = runJob("preview", { voice, preset, key });
   pending.set(key, job);
-  return Response.json({ job });
+  return { job };
 });

@@ -1,5 +1,4 @@
 /* Khung soạn văn bản */
-/* ── Khu soạn văn bản ─────────────────────────── */
 .workspace { display: grid; grid-template-columns: minmax(0, 1fr) 350px; gap: 16px; align-items: start; }
 .main-col { min-width: 0; }
 .editor { display: flex; flex-direction: column; height: calc(100dvh - 120px); min-height: 460px; }

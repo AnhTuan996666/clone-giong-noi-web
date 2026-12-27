@@ -1,22 +1,25 @@
-import { fail, guard, readJson } from "@/lib/server/http";
 import { SPEAK_LIMITS as L } from "@/lib/constants";
+import { readJson, route } from "@/lib/server/http";
 import { outputsDir } from "@/lib/server/paths";
-import { clamp } from "@/lib/server/validate";
+import { clamp, requireText } from "@/lib/server/validate";
 import { runJob } from "@/lib/server/worker";
 
 // Đọc văn bản. trial: bản đọc thử ở trang Clone, bị xoá cùng giọng.
-export const POST = guard(async (req) => {
-  const { text, voice, preset, speed, pitch, volume, trim, pause, trial } = await readJson(req);
-  if (typeof text !== "string" || !text.trim()) return fail("Chưa nhập văn bản.");
-  if (typeof voice !== "string" || !voice) return fail("Chưa chọn giọng.");
-  return Response.json({
+export const POST = route(async (req) => {
+  const body = await readJson(req);
+  const text = requireText(body.text, "Chưa nhập văn bản.");
+  const voice = requireText(body.voice, "Chưa chọn giọng.");
+  return {
     job: runJob("speak", {
-      text, voice, preset: !!preset, trial: !!trial, trim: trim !== false,
+      text, voice,
+      preset: !!body.preset,
+      trial: !!body.trial,
+      trim: body.trim !== false,
       output_dir: outputsDir(),
-      speed: clamp(speed, L.speed.min, L.speed.max, L.speed.default),
-      pitch: clamp(pitch, L.pitch.min, L.pitch.max, L.pitch.default),
-      volume: clamp(volume, L.volume.min, L.volume.max, L.volume.default),
-      pause: clamp(pause, L.pause.min, L.pause.max, L.pause.default),
+      speed: clamp(body.speed, L.speed),
+      pitch: clamp(body.pitch, L.pitch),
+      volume: clamp(body.volume, L.volume),
+      pause: clamp(body.pause, L.pause),
     }),
-  });
+  };
 });

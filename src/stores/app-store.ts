@@ -1,5 +1,7 @@
 import { create } from "zustand";
 import type { Job, JobRef, Notice } from "@/lib/types";
+import { errorMessage } from "@/lib/utils";
+import { ApiError } from "@/services/api-client";
 import { waitJob } from "@/services/jobs-api";
 
 /** Việc nền đang chạy (clone giọng). Mỗi lúc chỉ một việc. */
@@ -19,7 +21,8 @@ interface AppState {
   setLibraryTab: (tab: LibraryTab) => void;
   setSpeakTab: (tab: SpeakTab) => void;
   notify: (text: string) => void;
-  fail: (text: string) => void;
+  /** Báo lỗi. Nhận câu báo hoặc lỗi bất kỳ, nên dùng thẳng được trong .catch(fail). */
+  fail: (error: unknown) => void;
   dismiss: () => void;
   /** Đổi màn hình: ẩn thông báo cũ, trừ khi đang có việc chạy. */
   leaveView: () => void;
@@ -39,7 +42,7 @@ export const useAppStore = create<AppState>((set, get) => ({
   setLibraryTab: (libraryTab) => set({ libraryTab }),
   setSpeakTab: (speakTab) => set({ speakTab }),
   notify: (text) => set({ notice: { text, error: false } }),
-  fail: (text) => set({ notice: { text, error: true } }),
+  fail: (error) => set({ notice: { text: errorMessage(error), error: true } }),
   dismiss: () => set({ notice: null }),
   leaveView: () => { if (!get().task) set({ notice: null }); },
 
@@ -56,8 +59,8 @@ export const useAppStore = create<AppState>((set, get) => ({
       });
       if (done) text = await onDone(done);
     } catch (e) {
-      text = e instanceof Error ? e.message : String(e);
-      error = !(e as { cancelled?: boolean }).cancelled;
+      text = errorMessage(e);
+      error = !(e instanceof ApiError && e.cancelled);
     }
     set({ task: null, notice: text ? { text, error } : null });
   },

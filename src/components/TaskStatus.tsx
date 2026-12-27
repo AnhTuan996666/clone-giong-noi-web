@@ -1,12 +1,12 @@
 "use client";
 
-import { useShallow } from "zustand/react/shallow";
 import { type Task, useAppStore } from "@/stores/app-store";
+import { usePick } from "@/stores/use-pick";
 import { Notice } from "./ui";
 
 // Tiến độ việc nền và thông báo chung của trang đang mở.
 export function TaskStatus() {
-  const { task, notice, dismiss } = useAppStore(useShallow((s) => ({ task: s.task, notice: s.notice, dismiss: s.dismiss })));
+  const { task, notice, dismiss } = usePick(useAppStore, "task", "notice", "dismiss");
   if (!task && !notice) return null;
   return (
     <div className="status" role="status">

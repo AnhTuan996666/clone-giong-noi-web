@@ -2,6 +2,7 @@ import { create } from "zustand";
 import type { HistoryItem } from "@/lib/types";
 import { HISTORY_MAX } from "@/lib/constants";
 import { KEYS } from "@/lib/storage";
+import { arrayOf, hasStrings, removeBy } from "@/lib/utils";
 import { deleteAudio } from "@/services/speech-api";
 import { persistFields } from "./persist";
 
@@ -30,15 +31,13 @@ export const useHistoryStore = create<HistoryState>((set) => ({
 
   async deleteItem(item) {
     set((s) => ({
-      history: s.history.filter((x) => x.file !== item.file),
+      history: removeBy(s.history, "file", item.file),
       current: s.current?.file === item.file ? null : s.current,
     }));
     await deleteAudio(item.file);
   },
 }));
 
-const isItem = (x: unknown): x is HistoryItem => typeof x === "object" && x != null && typeof (x as HistoryItem).file === "string";
-
-persistFields(useHistoryStore, { history: { key: KEYS.history, read: (h) => (Array.isArray(h) ? h.filter(isItem) : []) } },
+persistFields(useHistoryStore, { history: { key: KEYS.history, read: arrayOf(hasStrings<HistoryItem>("file", "text", "voice")) } },
   // Nạp sẵn bài mới nhất vào thanh phát, không tự phát.
   (s) => { if (s.history[0] && !s.current) useHistoryStore.setState({ current: s.history[0] }); });

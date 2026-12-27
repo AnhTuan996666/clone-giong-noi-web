@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { CLONE_LIMITS } from "@/lib/constants";
+import { patchBy, removeBy } from "@/lib/utils";
 
 /** Đoạn mẫu đã chọn. url: object URL để nghe thử; seconds: null khi chưa đọc được độ dài. */
 export interface Sample {
@@ -76,11 +77,11 @@ export const useCloneStore = create<CloneState>((set, get) => ({
     releaseSample(get().sample);
     set((s) => ({
       sample: null, name: "", consent: false,
-      results: [result, ...s.results.filter((r) => r.name !== result.name)],
+      results: [result, ...removeBy(s.results, "name", result.name)],
     }));
   },
 
-  updateResult: (name, patch) => set((s) => ({ results: s.results.map((r) => (r.name === name ? { ...r, ...patch } : r)) })),
+  updateResult: (name, patch) => set((s) => ({ results: patchBy(s.results, "name", name, patch) })),
 }));
 
 function releaseSample(sample: Sample | null) {

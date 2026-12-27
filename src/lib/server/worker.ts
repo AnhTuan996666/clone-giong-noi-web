@@ -1,10 +1,11 @@
 import { type ChildProcessWithoutNullStreams, spawn } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import fs from "node:fs";
-import path from "node:path";
 import readline from "node:readline";
 import type { Job, JobCommand, JobStatus } from "@/lib/types";
 import { UserError } from "./errors";
+import { joinPath } from "./files";
+import { keepAlive } from "./keep-alive";
 import { DATA, LOG, ROOT } from "./paths";
 
 // Chạy worker/main.py một lần rồi giữ nó sống, gửi việc qua stdin và nhận kết quả qua stdout (mỗi dòng một JSON).
@@ -23,14 +24,13 @@ interface WorkerMessage extends Partial<Job> {
   type: "progress" | "model" | JobStatus;
 }
 
-// Giữ trong globalThis để `next dev` nạp lại code mà không bật thêm Python.
-const g = globalThis as typeof globalThis & { __cloneGiong?: WorkerState };
-const state: WorkerState = (g.__cloneGiong ??= { proc: null, jobs: new Map() });
+// Giữ qua các lần `next dev` nạp lại code, để không bật thêm Python.
+const state = keepAlive<WorkerState>("worker", () => ({ proc: null, jobs: new Map() }));
 
 function pythonPath(): string {
   if (process.env.CLONE_PYTHON) return process.env.CLONE_PYTHON;
   const file = process.platform === "win32" ? "Scripts/python.exe" : "bin/python";
-  return path.join(/*turbopackIgnore: true*/ ROOT, ".venv", file);
+  return joinPath(ROOT, ".venv", file);
 }
 
 function start() {
@@ -38,11 +38,11 @@ function start() {
   if (!fs.existsSync(python)) throw new UserError("Chưa cài phần Python. Hãy chạy: npm run setup", 500);
   fs.mkdirSync(DATA, { recursive: true });
   const log = fs.openSync(LOG, "w");
-  const proc = spawn(python, ["-X", "utf8", "-u", path.join(/*turbopackIgnore: true*/ ROOT, "worker", "main.py"), DATA], {
+  const proc = spawn(python, ["-X", "utf8", "-u", joinPath(ROOT, "worker", "main.py"), DATA], {
     stdio: ["pipe", "pipe", log],
     windowsHide: true,
     // CLONE_FAKE_MODEL=1: dùng model giả trong tests/fake để thử giao diện mà không cần model thật.
-    env: process.env.CLONE_FAKE_MODEL ? { ...process.env, PYTHONPATH: path.join(/*turbopackIgnore: true*/ ROOT, "tests", "fake") } : process.env,
+    env: process.env.CLONE_FAKE_MODEL ? { ...process.env, PYTHONPATH: joinPath(ROOT, "tests", "fake") } : process.env,
   }) as unknown as ChildProcessWithoutNullStreams;
   fs.closeSync(log);
 

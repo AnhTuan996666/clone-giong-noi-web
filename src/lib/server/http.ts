@@ -2,23 +2,30 @@ import fs from "node:fs";
 import { Readable } from "node:stream";
 import { UserError } from "./errors";
 
-export interface RouteContext<P> {
-  params: Promise<P>;
-}
+/** Kết quả của một route: Response gửi nguyên, dữ liệu khác gửi dạng JSON, không trả gì thì { ok: true }. */
+type Result = Response | object | void;
 
-type Handler<P> = (req: Request, ctx: RouteContext<P>) => Promise<Response>;
+type Handler<P> = (req: Request, params: P) => Promise<Result> | Result;
 
-// Chỉ nhận yêu cầu từ chính trang này trên máy này, không cho website khác gọi vào.
-export function guard<P = Record<string, never>>(handler: Handler<P>): Handler<P> {
+/** Dạng hàm Next.js gọi. */
+type NextHandler<P> = (req: Request, ctx: { params: Promise<P> }) => Promise<Response>;
+
+const LOCAL_HOST = /^(localhost|127\.0\.0\.1)(:\d+)?$/;
+
+/**
+ * Bọc một route API:
+ * - chỉ nhận yêu cầu từ chính trang này trên máy này, không cho website khác gọi vào;
+ * - đổi UserError thành câu báo lỗi, lỗi khác thành câu chung (chi tiết in ra cửa sổ dòng lệnh);
+ * - đổi kết quả thành JSON.
+ */
+export function route<P = Record<string, never>>(handler: Handler<P>): NextHandler<P> {
   return async (req, ctx) => {
     const host = req.headers.get("host") ?? "";
     const origin = req.headers.get("origin");
-    const local = /^(localhost|127\.0\.0\.1)(:\d+)?$/.test(host);
-    if (!local || (origin && origin !== `http://${host}`)) {
-      return fail("Chỉ dùng được từ máy này.", 403);
-    }
+    if (!LOCAL_HOST.test(host) || (origin && origin !== `http://${host}`)) return fail("Chỉ dùng được từ máy này.", 403);
     try {
-      return await handler(req, ctx);
+      const result = await handler(req, await ctx.params);
+      return result instanceof Response ? result : Response.json(result ?? { ok: true });
     } catch (e) {
       if (e instanceof UserError) return fail(e.message, e.status);
       console.error(e);
@@ -45,7 +52,7 @@ interface SendFileOptions {
 
 /** Gửi file. Có hỗ trợ Range để trình phát tua được. */
 export async function sendFile(req: Request, full: string, { type, download, cache = "no-cache", missing = "Không tìm thấy file." }: SendFileOptions) {
-  const stat = await fs.promises.stat(full).catch(() => null);
+  const stat = await fs.promises.stat(/* turbopackIgnore: true */ full).catch(() => null);
   if (!stat) return fail(missing, 404);
   const headers: Record<string, string> = { "Content-Type": type, "Accept-Ranges": "bytes", "Cache-Control": cache };
   if (download) headers["Content-Disposition"] = `attachment; filename="${download}"`;
@@ -60,6 +67,6 @@ export async function sendFile(req: Request, full: string, { type, download, cac
     headers["Content-Range"] = `bytes ${start}-${end}/${stat.size}`;
   }
   headers["Content-Length"] = String(end - start + 1);
-  const body = Readable.toWeb(fs.createReadStream(full, { start, end })) as unknown as ReadableStream;
+  const body = Readable.toWeb(fs.createReadStream(/* turbopackIgnore: true */ full, { start, end })) as unknown as ReadableStream;
   return new Response(body, { status, headers });
 }

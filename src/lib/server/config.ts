@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import { joinPath, readJsonFileSync } from "./files";
 
 // Cài đặt riêng của máy này, lưu trong cau-hinh.json ở gốc dự án (không đẩy lên git).
 const MAX_PAST = 10;
@@ -20,15 +21,8 @@ export interface AppConfig {
 }
 
 export function createConfig(root: string, defaultOutputDir: string): AppConfig {
-  const file = path.join(/* turbopackIgnore: true */ root, "cau-hinh.json");
-
-  const read = (): StoredConfig => {
-    try {
-      return JSON.parse(fs.readFileSync(file, "utf8"));
-    } catch {
-      return {};
-    }
-  };
+  const file = joinPath(root, "cau-hinh.json");
+  const read = () => readJsonFileSync<StoredConfig>(file, {});
 
   const write = (config: StoredConfig) => {
     const clean = Object.fromEntries(Object.entries(config).filter(([, v]) => v != null && !(Array.isArray(v) && !v.length)));
@@ -38,7 +32,7 @@ export function createConfig(root: string, defaultOutputDir: string): AppConfig 
 
   const outputDir = () => {
     const dir = read().outputDir;
-    return dir ? path.resolve(/* turbopackIgnore: true */ dir) : defaultOutputDir;
+    return dir ? path.resolve(dir) : defaultOutputDir;
   };
 
   return {

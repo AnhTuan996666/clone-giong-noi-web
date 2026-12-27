@@ -5,7 +5,8 @@ import type { LiveStream } from "@/lib/types";
 import { clock } from "@/lib/format";
 import { sleep } from "@/services/api-client";
 import { getPart } from "@/services/speech-api";
-import { Avatar, Icon } from "../ui";
+import { Icon } from "../ui";
+import { PlayerFrame } from "./PlayerFrame";
 
 interface LivePlayerProps {
   item: LiveStream;
@@ -172,33 +173,22 @@ export function LivePlayer({ item, onState, onEnd }: LivePlayerProps) {
 
   const toggle = () => {
     const c = ctx.current;
-    if (!c || view.phase !== "playing") return;
-    if (c.state === "running") c.suspend(); else c.resume();
+    if (c?.state === "running") c.suspend(); else c?.resume();
   };
   const fill = total ? (ready / total) * 100 : 0;
   const label = view.phase === "playing"
     ? `Phát trực tiếp ${ready}/${total || "?"}`
     : view.wait != null ? `Tạo trước… ~${Math.ceil(view.wait)} giây âm thanh` : `Đang tạo ${ready}/${total || "?"}`;
 
+  const phaseIcon = view.phase !== "playing" ? <span className="spinner" /> : playing ? Icon.pause : Icon.play;
+
   return (
-    <div className="player card live" role="region" aria-label="Trình phát">
-      <Avatar name={item.voice} size="xl" />
-      <p className="player-title" title={item.text}><b>{item.voice}:</b> {item.text}</p>
-      <div className="player-mid">
-        <div className="player-buttons">
-          <button className="icon-btn big" disabled aria-label="Lùi 10 giây">{Icon.back}</button>
-          <button className="play-main" disabled={view.phase !== "playing"} aria-label={playing ? "Tạm dừng" : "Phát"} onClick={toggle}>
-            {view.phase !== "playing" ? <span className="spinner" /> : playing ? Icon.pause : Icon.play}
-          </button>
-          <button className="icon-btn big" disabled aria-label="Tới 10 giây">{Icon.forward}</button>
-        </div>
-        <div className="player-bar">
-          <span>{clock(view.time)}</span>
-          <div className="live-bar" aria-hidden="true"><i style={{ width: `${fill}%` }} /></div>
-          <span className="live-tag">{label}</span>
-        </div>
-      </div>
-      <span className="icon-btn big off" aria-hidden="true" title="Tải được khi tạo xong">{Icon.download}</span>
-    </div>
+    <PlayerFrame item={item} live downloadHint="Tải được khi tạo xong"
+      main={{ label: playing ? "Tạm dừng" : "Phát", icon: phaseIcon, onClick: view.phase === "playing" ? toggle : undefined }}
+      bar={<>
+        <span>{clock(view.time)}</span>
+        <div className="live-bar" aria-hidden="true"><i style={{ width: `${fill}%` }} /></div>
+        <span className="live-tag">{label}</span>
+      </>} />
   );
 }

@@ -1,12 +1,12 @@
 "use client";
 
 import type { CSSProperties } from "react";
-import { useShallow } from "zustand/react/shallow";
 import type { SpeakSettings } from "@/lib/types";
 import { SPEAK_LIMITS } from "@/lib/constants";
 import { Avatar, Icon } from "@/components/ui";
 import { voiceTags } from "@/components/voices";
 import { selectSettingsChanged, useEditorStore } from "@/stores/editor-store";
+import { usePick } from "@/stores/use-pick";
 import { selectVoice, useVoiceStore } from "@/stores/voice-store";
 
 const SLIDERS: { key: keyof SpeakSettings; label: string; step: number; unit: string }[] = [
@@ -22,9 +22,8 @@ interface SettingsPanelProps {
 
 // Tab Cài đặt: giọng đang dùng và các thanh trượt.
 export function SettingsPanel({ hidden, onPickVoice }: SettingsPanelProps) {
-  const { settings, changed, setSetting, resetSettings } = useEditorStore(useShallow((s) => ({
-    settings: s.settings, changed: selectSettingsChanged(s), setSetting: s.setSetting, resetSettings: s.resetSettings,
-  })));
+  const { settings, setSetting, resetSettings } = usePick(useEditorStore, "settings", "setSetting", "resetSettings");
+  const changed = useEditorStore(selectSettingsChanged);
   const voice = useVoiceStore(selectVoice);
   const presetCount = useVoiceStore((s) => s.presets.length);
 

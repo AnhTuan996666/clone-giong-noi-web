@@ -1,4 +1,4 @@
-import { guard } from "@/lib/server/http";
+import { route } from "@/lib/server/http";
 import { listPresets } from "@/lib/server/presets";
 
-export const GET = guard(async () => Response.json(await listPresets()));
+export const GET = route(() => listPresets());

@@ -1,8 +1,6 @@
 /* Thanh phát phía dưới và phát trực tiếp */
-/* ── Thanh phát phía dưới ────────────────────── */
 :root { --player-h: 92px; }
-.workspace.with-player .editor { height: calc(100dvh - 120px - var(--player-h) - 14px); }
-.workspace.with-player .panel { height: calc(100dvh - 120px - var(--player-h) - 14px); }
+.workspace.with-player .editor, .workspace.with-player .panel { height: calc(100dvh - 120px - var(--player-h) - 14px); }
 .player { margin-top: 14px; height: var(--player-h); display: grid; grid-template-columns: auto minmax(120px, 1fr) minmax(260px, 2.2fr) auto;
   align-items: center; gap: 18px; padding: 12px 20px; background: var(--panel); }
 .avatar.xl { width: 64px; height: 64px; border-radius: 12px; font-size: 24px; }

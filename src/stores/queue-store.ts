@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import type { HistoryItem, Job, LiveStream, QueueItem, SpeakRequest } from "@/lib/types";
 import { KEYS } from "@/lib/storage";
+import { arrayOf, hasStrings, patchBy, removeBy } from "@/lib/utils";
 import { cancelJob } from "@/services/jobs-api";
 import { speak } from "@/services/speech-api";
 import { useAppStore } from "./app-store";
@@ -62,7 +63,7 @@ export const useQueueStore = create<QueueState>((set, get) => ({
   cancel(item) {
     cancelJob(item.id);
     // Chưa bắt đầu thì bỏ khỏi hàng chờ ngay; đang tạo thì đợi máy chủ báo đã dừng.
-    if (!item.step) set((s) => ({ queue: s.queue.filter((x) => x.id !== item.id) }));
+    if (!item.step) set((s) => ({ queue: removeBy(s.queue, "id", item.id) }));
   },
 
   listen(item) {
@@ -76,23 +77,23 @@ export const useQueueStore = create<QueueState>((set, get) => ({
   },
 
   progress(id, step, total) {
-    set((s) => ({ queue: s.queue.map((x) => (x.id === id ? { ...x, step, total } : x)) }));
+    set((s) => ({ queue: patchBy(s.queue, "id", id, { step, total }) }));
   },
 
   settle(item, job) {
     const { follow, streamId } = get();
-    set((s) => ({ queue: s.queue.filter((x) => x.id !== item.id) }));
+    const keepForListening = (f: Omit<Finished, "at">) =>
+      set((s) => ({ finished: { ...s.finished, [item.id]: { ...f, at: item.at } } }));
+    set((s) => ({ queue: removeBy(s.queue, "id", item.id) }));
     if (job.status === "done" && job.file) {
       const { text, voice, speed, pitch, volume } = item;
       const final: HistoryItem = { text, voice, speed, pitch, volume, file: job.file, at: Date.now() };
       useHistoryStore.getState().addHistory(final);
       // Bài xong vẫn được nghe trực tiếp từ các đoạn đã lưu, theo đúng thứ tự.
-      if (follow) set((s) => ({ finished: { ...s.finished, [item.id]: { final, total: job.total ?? 0, at: item.at } } }));
+      if (follow) keepForListening({ final, total: job.total ?? 0 });
       return;
     }
-    if (streamId === item.id) {
-      set((s) => ({ finished: { ...s.finished, [item.id]: { final: null, total: item.step ?? 0, at: item.at } } }));
-    }
+    if (streamId === item.id) keepForListening({ final: null, total: item.step ?? 0 }); // nghe nốt phần đã đọc
     if (job.status !== "cancelled") useAppStore.getState().fail(job.message || "Có lỗi khi tạo giọng nói.");
   },
 
@@ -130,7 +131,4 @@ export function selectLive({ streamId, queue, finished }: QueueState): LiveStrea
   return null;
 }
 
-const isQueueItem = (x: unknown): x is QueueItem =>
-  typeof x === "object" && x != null && typeof (x as QueueItem).id === "string" && typeof (x as QueueItem).text === "string";
-
-persistFields(useQueueStore, { queue: { key: KEYS.queue, read: (q) => (Array.isArray(q) ? q.filter(isQueueItem) : []) } });
+persistFields(useQueueStore, { queue: { key: KEYS.queue, read: arrayOf(hasStrings<QueueItem>("id", "text", "voice")) } });
