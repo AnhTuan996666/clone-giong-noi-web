@@ -1,0 +1,26 @@
+// Toàn bộ style của web. Thứ tự nạp quan trọng: luật nạp sau đè luật nạp trước.
+//
+// abstracts/   biến (_variables) và mixin (_mixins), không sinh ra CSS
+// _base        biến màu CSS, chữ, ô nhập, thanh cuộn
+// _layout      khung trang, thanh bên
+// _buttons     các kiểu nút
+// _editor      khung soạn (trang Đọc văn bản)
+// _panel       tab Cài đặt / Lịch sử
+// _feedback    tiến độ, thông báo
+// _voices      danh sách giọng, hộp chọn giọng
+// _player      thanh phát
+// _clone       trang Clone giọng
+// _settings    trang Cài đặt
+// _responsive  màn hình hẹp, nạp sau cùng
+
+@use "base";
+@use "layout";
+@use "buttons";
+@use "editor";
+@use "panel";
+@use "feedback";
+@use "voices";
+@use "player";
+@use "clone";
+@use "settings";
+@use "responsive";

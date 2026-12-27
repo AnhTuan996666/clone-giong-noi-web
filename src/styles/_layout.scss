@@ -1,0 +1,106 @@
+@use "abstracts" as *;
+
+// Khung trang: thanh bên, vùng chính, tiêu đề.
+
+.shell { display: grid; grid-template-columns: 236px minmax(0, 1fr); min-height: 100dvh; }
+
+// ── Thanh bên ────────────────────────────────
+.sidebar {
+  padding: 16px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  position: sticky;
+  top: 0;
+  height: 100dvh;
+}
+
+.brand { display: flex; align-items: center; gap: 10px; padding: 0 8px 8px; font-weight: 800; font-size: 17px; letter-spacing: .01em; }
+
+.logo {
+  @include size(32px);
+  border-radius: 9px;
+  @include center;
+  color: #fff;
+  background: linear-gradient(135deg, var(--accent-2), var(--accent));
+
+  svg { @include size(20px); }
+}
+
+.nav {
+  display: grid;
+  gap: 2px;
+
+  .button {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 12px;
+    width: 100%;
+    border: 0;
+    background: none;
+    padding: 10px 12px;
+    border-radius: 10px;
+    text-align: left;
+    color: var(--ink);
+    font-size: 14.5px;
+
+    &:hover { background: var(--hover); }
+    &[aria-current="page"] { background: var(--hover); font-weight: 600; }
+  }
+
+  svg { @include size(19px); }
+}
+.nav-label { color: var(--faint); font-size: 13px; padding: 14px 10px 6px; }
+
+.side-foot {
+  margin-top: auto;
+  display: grid;
+  gap: 12px;
+  padding: 0 2px;
+
+  p { color: var(--faint); font-size: 12px; padding: 0 8px; }
+}
+
+// a.outline-accent: liên kết cần thắng luật .button nạp sau.
+.outline-accent, a.outline-accent {
+  border: 1.5px solid var(--accent);
+  color: var(--accent);
+  background: #fff;
+  border-radius: 999px;
+  padding: 9px 14px;
+  font-weight: 600;
+}
+.outline-accent:hover:enabled, a.outline-accent:hover { background: var(--accent-soft); }
+
+// ── Vùng chính ───────────────────────────────
+main { padding: 22px 28px 32px 22px; min-width: 0; }
+.page-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; min-height: 44px; }
+.loading { padding: 40px; color: var(--soft); }
+
+.model-pill {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 9px 16px;
+  font-size: 14px;
+
+  span { font-weight: 600; padding-right: 12px; border-right: 1px solid var(--line); }
+  em { font-style: normal; font-size: 11px; font-weight: 700; background: var(--ink); color: #fff; border-radius: 5px; padding: 1px 6px; }
+}
+
+.card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); }
+
+// Trang hẹp ở giữa: Clone, Cài đặt.
+.clone-page, .settings-page {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 18px 0 40px;
+  display: grid;
+  gap: 10px;
+
+  h1 { font-size: 24px; }
+  .sub { color: var(--faint); font-size: 13.5px; margin-bottom: 12px; }
+}

@@ -13,7 +13,7 @@ interface VoicePickerProps {
 
 // Hộp thoại chọn giọng ở trang Đọc văn bản.
 export function VoicePicker({ open, onClose, onAdd }: VoicePickerProps) {
-  const { dialogRef, tab, setTab, selectVoice } = useVoicePicker(open);
+  const { dialogRef, tab, setTab, setSelectedVoice } = useVoicePicker(open);
 
   return (
     <dialog ref={dialogRef} className="modal" onClose={onClose} aria-labelledby="picker-title"
@@ -25,7 +25,7 @@ export function VoicePicker({ open, onClose, onAdd }: VoicePickerProps) {
         </button>
       </div>
       <VoiceBrowser tab={tab} setTab={setTab} active={open}
-        onUse={(voice) => { selectVoice(voice); onClose(); }}
+        onUse={(voice) => { setSelectedVoice(voice); onClose(); }}
         onAdd={onAdd && (() => { onClose(); onAdd(); })} />
     </dialog>
   );

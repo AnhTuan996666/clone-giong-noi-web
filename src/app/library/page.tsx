@@ -11,14 +11,14 @@ export default function LibraryPage() {
   const router = useRouter();
   const tab = useAppStore((s) => s.libraryTab);
   const setTab = useAppStore((s) => s.setLibraryTab);
-  const select = useVoiceStore((s) => s.select);
+  const setSelectedVoice = useVoiceStore((s) => s.setSelectedVoice);
 
   return (
     <>
       <div className="page-head"><h1>Thư viện giọng</h1></div>
       <div className="card library">
         <VoiceBrowser tab={tab} setTab={setTab} onAdd={() => router.push(ROUTES.CLONE)}
-          onUse={(v) => { select(v); router.push(ROUTES.SPEAK); }} />
+          onUse={(v) => { setSelectedVoice(v); router.push(ROUTES.SPEAK); }} />
       </div>
     </>
   );

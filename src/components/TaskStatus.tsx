@@ -1,17 +1,17 @@
 "use client";
 
 import { type Task, useAppStore } from "@/stores/app-store";
-import { usePick } from "@/stores/use-pick";
+import { usePick } from "@/hooks/use-pick";
 import { Notice } from "./ui";
 
 // Tiến độ việc nền và thông báo chung của trang đang mở.
 export function TaskStatus() {
-  const { task, notice, dismiss } = usePick(useAppStore, "task", "notice", "dismiss");
+  const { task, notice, clearNotice } = usePick(useAppStore, "task", "notice", "clearNotice");
   if (!task && !notice) return null;
   return (
     <div className="status" role="status">
       {task && <Progress task={task} />}
-      <Notice error={notice?.error} onClose={dismiss}>{notice?.text}</Notice>
+      <Notice error={notice?.error} onClose={clearNotice}>{notice?.text}</Notice>
     </div>
   );
 }

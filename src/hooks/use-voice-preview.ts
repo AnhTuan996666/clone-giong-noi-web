@@ -3,8 +3,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Voice } from "@/lib/types";
 import { errorMessage } from "@/lib/utils";
-import { waitJob } from "@/services/jobs-api";
-import { previewUrl, requestPreview } from "@/services/voices-api";
+import { waitForJob } from "@/services/jobs-api";
+import { getPreviewUrl, createPreview } from "@/services/voices-api";
 
 export interface PreviewState {
   id: string | null;
@@ -49,10 +49,10 @@ export function useVoicePreview(active = true) {
     setState({ id: voice.id, status: "loading" });
     const still = () => wanted.current === voice.id;
     try {
-      const res = await requestPreview(voice);
-      const file = res.job ? (await waitJob(res.job, { stillWanted: still }))?.file : res.file;
+      const res = await createPreview(voice);
+      const file = res.job ? (await waitForJob(res.job, { isStillNeeded: still }))?.file : res.file;
       if (!still() || !file) return;
-      const audio = (player.current = new Audio(previewUrl(file)));
+      const audio = (player.current = new Audio(getPreviewUrl(file)));
       audio.onended = () => { if (still()) stop(); };
       await audio.play();
       setState({ id: voice.id, status: "playing" });

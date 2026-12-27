@@ -3,7 +3,7 @@
 import type { Ref } from "react";
 import type { HistoryItem, LiveStream, PlayerHandle } from "@/lib/types";
 import { useAudioFile } from "@/hooks/use-audio-file";
-import { audioUrl } from "@/services/speech-api";
+import { getAudioUrl } from "@/services/speech-api";
 import { Icon } from "../ui";
 import { LivePlayer } from "./LivePlayer";
 import { PlayerFrame, TimeBar } from "./PlayerFrame";
@@ -32,8 +32,8 @@ export function Player({ item, onState, onStreamEnd, ref }: PlayerProps) {
   return (
     <PlayerFrame item={item} main={{ label: playing ? "Tạm dừng" : "Phát", icon: playing ? Icon.pause : Icon.play, onClick: toggle }}
       onBack={() => seek(time - 10)} onForward={() => seek(time + 10)}
-      bar={<TimeBar time={time} length={length} onSeek={seek} />} download={audioUrl(item.file, true)}>
-      <audio ref={audioRef} src={audioUrl(item.file)} preload="metadata" autoPlay={!!item.auto} {...audioEvents} />
+      bar={<TimeBar time={time} length={length} onSeek={seek} />} download={getAudioUrl(item.file, true)}>
+      <audio ref={audioRef} src={getAudioUrl(item.file)} preload="metadata" autoPlay={!!item.auto} {...audioEvents} />
     </PlayerFrame>
   );
 }

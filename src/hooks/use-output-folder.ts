@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import type { Notice, OutputSettings } from "@/lib/types";
 import { errorMessage } from "@/lib/utils";
-import { getSettings, openFolder, pickFolder, saveOutputDir } from "@/services/settings-api";
+import { getSettings, openFolder, pickFolder, updateOutputDir } from "@/services/settings-api";
 
 const SAVED = "Đã lưu. Từ giờ audio tạo ra sẽ được lưu vào thư mục này.";
 
@@ -15,9 +15,9 @@ export function useOutputFolder() {
   const [message, setMessage] = useState<Notice | null>(null);
 
   const apply = (s: OutputSettings) => { setSaved(s); setDraftState(s.outputDir); };
-  const fail = (e: unknown) => setMessage({ error: true, text: errorMessage(e) });
+  const showError = (e: unknown) => setMessage({ error: true, text: errorMessage(e) });
 
-  useEffect(() => { getSettings().then(apply, fail); }, []);
+  useEffect(() => { getSettings().then(apply, showError); }, []);
 
   const setDraft = (value: string) => { setDraftState(value); setMessage(null); };
   const changed = !!saved && !!draft.trim() && draft.trim() !== saved.outputDir;
@@ -26,7 +26,7 @@ export function useOutputFolder() {
   const busyWith = async (kind: "pick" | "save", work: () => Promise<void>) => {
     setBusy(kind);
     setMessage(null);
-    await work().catch(fail);
+    await work().catch(showError);
     setBusy(null);
   };
 
@@ -38,14 +38,14 @@ export function useOutputFolder() {
   const save = () => {
     if (!changed || busy) return;
     return busyWith("save", async () => {
-      apply(await saveOutputDir(draft));
+      apply(await updateOutputDir(draft));
       setMessage({ text: SAVED, error: false });
     });
   };
 
   return {
     saved, draft, setDraft, busy, message, changed, pick, save,
-    open: () => { openFolder().catch(fail); },
+    open: () => { openFolder().catch(showError); },
     resetToDefault: () => { if (saved) setDraft(saved.defaultOutputDir); },
   };
 }

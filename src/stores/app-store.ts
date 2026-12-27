@@ -2,7 +2,7 @@ import { create } from "zustand";
 import type { Job, JobRef, Notice } from "@/lib/types";
 import { errorMessage } from "@/lib/utils";
 import { ApiError } from "@/services/api-client";
-import { waitJob } from "@/services/jobs-api";
+import { waitForJob } from "@/services/jobs-api";
 
 /** Việc nền đang chạy (clone giọng). Mỗi lúc chỉ một việc. */
 export interface Task extends Partial<Job> {
@@ -20,12 +20,12 @@ interface AppState {
 
   setLibraryTab: (tab: LibraryTab) => void;
   setSpeakTab: (tab: SpeakTab) => void;
-  notify: (text: string) => void;
-  /** Báo lỗi. Nhận câu báo hoặc lỗi bất kỳ, nên dùng thẳng được trong .catch(fail). */
-  fail: (error: unknown) => void;
-  dismiss: () => void;
+  showNotice: (text: string) => void;
+  /** Báo lỗi. Nhận câu báo hoặc lỗi bất kỳ, nên dùng thẳng được trong .catch(showError). */
+  showError: (error: unknown) => void;
+  clearNotice: () => void;
   /** Đổi màn hình: ẩn thông báo cũ, trừ khi đang có việc chạy. */
-  leaveView: () => void;
+  clearNoticeOnLeave: () => void;
   /**
    * Chạy một việc nền và theo dõi tiến độ.
    * start() gửi yêu cầu; onDone(việc đã xong) trả về câu thông báo hoặc null.
@@ -41,10 +41,10 @@ export const useAppStore = create<AppState>((set, get) => ({
 
   setLibraryTab: (libraryTab) => set({ libraryTab }),
   setSpeakTab: (speakTab) => set({ speakTab }),
-  notify: (text) => set({ notice: { text, error: false } }),
-  fail: (error) => set({ notice: { text: errorMessage(error), error: true } }),
-  dismiss: () => set({ notice: null }),
-  leaveView: () => { if (!get().task) set({ notice: null }); },
+  showNotice: (text) => set({ notice: { text, error: false } }),
+  showError: (error) => set({ notice: { text: errorMessage(error), error: true } }),
+  clearNotice: () => set({ notice: null }),
+  clearNoticeOnLeave: () => { if (!get().task) set({ notice: null }); },
 
   async runTask(label, start, onDone) {
     set({ notice: null, task: { label } });
@@ -53,8 +53,8 @@ export const useAppStore = create<AppState>((set, get) => ({
     try {
       const { job: id } = await start();
       set({ task: { id, label } });
-      const done = await waitJob(id, {
-        every: 500,
+      const done = await waitForJob(id, {
+        intervalMs: 500,
         onProgress: (job) => set((s) => ({ task: { ...s.task, ...job, label } })),
       });
       if (done) text = await onDone(done);
@@ -66,4 +66,4 @@ export const useAppStore = create<AppState>((set, get) => ({
   },
 }));
 
-export const selectBusy = (s: AppState) => s.task != null;
+export const selectIsBusy = (s: AppState) => s.task != null;

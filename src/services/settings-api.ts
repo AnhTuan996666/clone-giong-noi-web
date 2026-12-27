@@ -5,7 +5,7 @@ import { apiFetch } from "./api-client";
 
 export const getSettings = () => apiFetch<OutputSettings>("/api/settings");
 
-export const saveOutputDir = (outputDir: string) => apiFetch<OutputSettings>("/api/settings", { method: "PUT", json: { outputDir } });
+export const updateOutputDir = (outputDir: string) => apiFetch<OutputSettings>("/api/settings", { method: "PUT", json: { outputDir } });
 
 /** Mở hộp thoại chọn thư mục trên máy. path: null nếu bấm Huỷ. */
 export const pickFolder = () => apiFetch<{ path: string | null }>("/api/settings/pick", { method: "POST" });

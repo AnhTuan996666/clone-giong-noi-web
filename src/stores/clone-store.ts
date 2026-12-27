@@ -17,25 +17,25 @@ export interface CloneResult {
   file?: string;
   message?: string;
   /** Đã tự phát bản đọc thử một lần: quay lại trang thì không tự phát nữa. */
-  heard?: boolean;
+  hasAutoPlayed?: boolean;
 }
 
-export const TRIAL_TEXT = "Xin chào, rất vui được đồng hành cùng bạn. Đây là giọng đọc vừa được clone, hãy nghe thử xem có giống không nhé.";
+export const DEFAULT_TRIAL_TEXT = "Xin chào, rất vui được đồng hành cùng bạn. Đây là giọng đọc vừa được clone, hãy nghe thử xem có giống không nhé.";
 
 interface CloneForm {
   sample: Sample | null;
-  start: number;
-  name: string;
-  consent: boolean;
-  denoise: boolean;
-  fast: boolean;
-  trial: string;
+  sampleStart: number;
+  voiceName: string;
+  hasConsent: boolean;
+  shouldDenoise: boolean;
+  isFastPace: boolean;
+  trialText: string;
   error: string;
 }
 
 interface CloneState extends CloneForm {
   results: CloneResult[];
-  update: (patch: Partial<CloneForm>) => void;
+  updateForm: (patch: Partial<CloneForm>) => void;
   /** Nạp đoạn mẫu mới. Trả về false nếu file quá lớn. */
   setSample: (blob: Blob, title: string, seconds?: number | null) => boolean;
   removeSample: () => void;
@@ -47,16 +47,16 @@ interface CloneState extends CloneForm {
 // Giữ trong store để chuyển sang trang khác rồi quay lại không mất đoạn mẫu và kết quả.
 export const useCloneStore = create<CloneState>((set, get) => ({
   sample: null,
-  start: 0,
-  name: "",
-  consent: false,
-  denoise: true,
-  fast: true,
-  trial: TRIAL_TEXT,
+  sampleStart: 0,
+  voiceName: "",
+  hasConsent: false,
+  shouldDenoise: true,
+  isFastPace: true,
+  trialText: DEFAULT_TRIAL_TEXT,
   error: "",
   results: [],
 
-  update: (patch) => set(patch),
+  updateForm: (patch) => set(patch),
 
   setSample(blob, title, seconds = null) {
     if (blob.size > CLONE_LIMITS.maxMb * 1e6) {
@@ -64,7 +64,7 @@ export const useCloneStore = create<CloneState>((set, get) => ({
       return false;
     }
     releaseSample(get().sample);
-    set({ sample: { blob, title, seconds, url: URL.createObjectURL(blob) }, start: 0, error: "" });
+    set({ sample: { blob, title, seconds, url: URL.createObjectURL(blob) }, sampleStart: 0, error: "" });
     return true;
   },
 
@@ -76,7 +76,7 @@ export const useCloneStore = create<CloneState>((set, get) => ({
   addResult(result) {
     releaseSample(get().sample);
     set((s) => ({
-      sample: null, name: "", consent: false,
+      sample: null, voiceName: "", hasConsent: false,
       results: [result, ...removeBy(s.results, "name", result.name)],
     }));
   },

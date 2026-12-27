@@ -1,0 +1,97 @@
+@use "abstracts" as *;
+
+// Thanh phát phía dưới và phát trực tiếp.
+
+:root { --player-h: 92px; }
+
+// Có thanh phát thì khung soạn và tab bên phải thấp bớt.
+.workspace.with-player {
+  .editor, .panel { height: calc(100dvh - 120px - var(--player-h) - 14px); }
+}
+
+.player {
+  margin-top: 14px;
+  height: var(--player-h);
+  display: grid;
+  grid-template-columns: auto minmax(120px, 1fr) minmax(260px, 2.2fr) auto;
+  align-items: center;
+  gap: 18px;
+  padding: 12px 20px;
+  background: var(--panel);
+}
+
+.avatar.xl { @include size(64px); border-radius: 12px; font-size: 24px; }
+
+.player-title {
+  @include ellipsis;
+  font-size: 15px;
+
+  b { font-weight: 650; }
+}
+
+.player-mid { display: grid; gap: 4px; justify-items: center; }
+.player-buttons { display: flex; align-items: center; gap: 22px; }
+.icon-btn.big svg { @include size(24px); }
+
+// Nút Phát / Tạm dừng tròn đen ở giữa.
+.play-main {
+  @include size(44px);
+  border-radius: 50%;
+  border: 0;
+  background: var(--ink);
+  color: #fff;
+  padding: 0;
+  @include center;
+
+  &:hover:enabled { background: $ink-hover; }
+  svg { @include size(18px); }
+}
+
+// Đồng hồ và thanh tua.
+.player-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  font-size: 13px;
+  color: var(--soft);
+  font-variant-numeric: tabular-nums;
+
+  input[type="range"] {
+    flex: 1;
+    @include range-track(var(--ink), $track);
+
+    &::-webkit-slider-thumb { appearance: none; @include size(12px); border-radius: 50%; background: var(--ink); opacity: 0; }
+    &::-moz-range-thumb { @include size(10px); border-radius: 50%; background: var(--ink); border: 0; }
+  }
+
+  // Nút kéo chỉ hiện khi rê chuột.
+  &:hover input[type="range"]::-webkit-slider-thumb { opacity: 1; }
+}
+
+@include tablet {
+  .workspace.with-player {
+    .editor, .panel { height: auto; }
+  }
+  .player { position: sticky; bottom: 8px; z-index: 4; }
+}
+@include mobile {
+  .player { grid-template-columns: auto 1fr auto; height: auto; }
+  .player-title { display: none; }
+}
+
+.player.empty .play-main:disabled { background: #d6d6de; }
+.icon-btn.off { color: $icon-muted; }
+
+// ── Phát trực tiếp trong lúc tạo ─────────────
+.live-bar {
+  flex: 1;
+  height: 4px;
+  border-radius: 99px;
+  background: $track;
+  overflow: hidden;
+
+  i { display: block; height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent-2)); transition: width .4s; }
+}
+.live-tag { color: var(--accent); font-weight: 600; white-space: nowrap; }
+.player.live { border-color: $accent-border; }

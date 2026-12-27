@@ -1,0 +1,28 @@
+// Biến SCSS: chỉ có lúc biên dịch.
+// Màu chính (--ink, --accent…) vẫn là biến CSS trong _base.scss vì JSX đọc được lúc chạy.
+
+// ── Màn hình ─────────────────────────────────
+$bp-tablet: 1080px;
+$bp-mobile: 720px;
+
+// ── Màu phụ ──────────────────────────────────
+$ink-hover: #33333a;        // nút nền đen khi rê chuột
+$accent-border: #d6ccff;    // viền tím nhạt khi rê / focus
+$accent-border-on: #cfc3ff; // viền chip đang bật
+$surface-muted: #f6f7f9;    // nền khối mẫu, mẹo, vùng thả file
+$track: #dcdce3;            // rãnh thanh phát
+$track-light: #e6e6ec;      // rãnh thanh trượt cài đặt
+$icon-muted: #c9c9d2;       // biểu tượng bị tắt
+$scrollbar: #d5d5dd;
+$scrollbar-hover: #b9b9c4;
+$red-soft: #fdf0ee;
+$green: #1f8a55;
+
+// ── Bóng đổ ──────────────────────────────────
+$shadow-pop: 0 10px 30px rgba(20, 20, 40, .12);
+$shadow-toast: 0 10px 30px rgba(20, 20, 40, .15);
+$shadow-modal: 0 24px 80px rgba(10, 10, 30, .25);
+
+// ── Chữ ──────────────────────────────────────
+$font-sans: "Inter", "Segoe UI", system-ui, sans-serif;
+$font-mono: ui-monospace, "Cascadia Mono", Consolas, monospace;

@@ -1,0 +1,44 @@
+@use "variables" as *;
+
+// Màn hình hẹp hơn máy tính bảng ngang.
+@mixin tablet {
+  @media (max-width: $bp-tablet) { @content; }
+}
+
+// Màn hình điện thoại.
+@mixin mobile {
+  @media (max-width: $bp-mobile) { @content; }
+}
+
+// Màn hình cảm ứng (không rê chuột được).
+@mixin touch {
+  @media (hover: none) { @content; }
+}
+
+// Biểu tượng vuông.
+@mixin size($size) {
+  width: $size;
+  height: $size;
+}
+
+// Một dòng, dài quá thì cắt bằng dấu "…".
+@mixin ellipsis {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+// Căn giữa nội dung theo cả hai chiều.
+@mixin center {
+  display: grid;
+  place-items: center;
+}
+
+// Thanh trượt mảnh: rãnh tô màu đến vị trí --fill (đặt trong JSX).
+@mixin range-track($done, $rest) {
+  appearance: none;
+  height: 4px;
+  border-radius: 99px;
+  cursor: pointer;
+  background: linear-gradient(90deg, $done var(--fill), $rest var(--fill));
+}

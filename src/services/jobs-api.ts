@@ -12,20 +12,20 @@ export const cancelJob = (id: string) => apiFetch(`/api/jobs/${id}`, { method: "
 export interface WaitOptions {
   /** Gọi mỗi lần việc còn đang chạy. */
   onProgress?: (job: Job) => void;
-  /** Trả false thì thôi hỏi, waitJob trả về null. */
-  stillWanted?: () => boolean;
-  every?: number;
+  /** Trả false thì thôi hỏi, waitForJob trả về null. */
+  isStillNeeded?: () => boolean;
+  intervalMs?: number;
 }
 
 /** Hỏi tiến độ cho đến khi xong. Trả về việc đã xong; ném ApiError nếu lỗi hay bị dừng. */
-export async function waitJob(id: string, { onProgress, stillWanted = () => true, every = JOB_POLL_MS }: WaitOptions = {}): Promise<Job | null> {
+export async function waitForJob(id: string, { onProgress, isStillNeeded = () => true, intervalMs = JOB_POLL_MS }: WaitOptions = {}): Promise<Job | null> {
   for (;;) {
     const job = await getJob(id);
-    if (!stillWanted()) return null;
+    if (!isStillNeeded()) return null;
     if (job.status === "done") return job;
     if (job.status === "cancelled") throw new ApiError("Đã dừng.", { cancelled: true });
     if (job.status !== "running") throw new ApiError(job.message || "Có lỗi, hãy thử lại.");
     onProgress?.(job);
-    await sleep(every);
+    await sleep(intervalMs);
   }
 }

@@ -18,7 +18,7 @@ export function useSpeakPlayerVisibility(): boolean {
 
   useEffect(() => {
     // So với trang trước, để lần mở web đầu tiên không xoá mất thông báo lỗi.
-    if (lastPath.current !== pathname) useAppStore.getState().leaveView();
+    if (lastPath.current !== pathname) useAppStore.getState().clearNoticeOnLeave();
     lastPath.current = pathname;
     if (!shown) player.current?.pause();
   }, [pathname, shown, player]);

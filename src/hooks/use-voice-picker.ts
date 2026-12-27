@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { LibraryTab } from "@/stores/app-store";
-import { selectVoice, useVoiceStore } from "@/stores/voice-store";
+import { selectCurrentVoice, useVoiceStore } from "@/stores/voice-store";
 
 /**
  * Hộp thoại chọn giọng: mở/đóng thẻ <dialog> theo `open`,
@@ -10,8 +10,8 @@ import { selectVoice, useVoiceStore } from "@/stores/voice-store";
  */
 export function useVoicePicker(open: boolean) {
   const dialogRef = useRef<HTMLDialogElement>(null);
-  const selectedIsMine = useVoiceStore((s) => selectVoice(s)?.preset === false);
-  const selectVoiceInStore = useVoiceStore((s) => s.select);
+  const selectedIsMine = useVoiceStore((s) => selectCurrentVoice(s)?.preset === false);
+  const setSelectedVoice = useVoiceStore((s) => s.setSelectedVoice);
   const [tab, setTab] = useState<LibraryTab>("library");
 
   // Vừa mở: chọn tab. Đổi state ngay trong lúc render (cách React khuyên), không cần effect.
@@ -29,5 +29,5 @@ export function useVoicePicker(open: boolean) {
     else if (!open && dialog.open) dialog.close();
   }, [open]);
 
-  return { dialogRef, tab, setTab, selectVoice: selectVoiceInStore };
+  return { dialogRef, tab, setTab, setSelectedVoice };
 }

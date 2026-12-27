@@ -5,9 +5,9 @@ import type { SpeakSettings } from "@/lib/types";
 import { SPEAK_LIMITS } from "@/lib/constants";
 import { Avatar, Icon } from "@/components/ui";
 import { voiceTags } from "@/lib/voice-meta";
-import { selectSettingsChanged, useEditorStore } from "@/stores/editor-store";
-import { usePick } from "@/stores/use-pick";
-import { selectVoice, useVoiceStore } from "@/stores/voice-store";
+import { selectHasChangedSettings, useEditorStore } from "@/stores/editor-store";
+import { usePick } from "@/hooks/use-pick";
+import { selectCurrentVoice, useVoiceStore } from "@/stores/voice-store";
 
 const SLIDERS: { key: keyof SpeakSettings; label: string; step: number; unit: string }[] = [
   { key: "speed", label: "Tốc độ", step: 0.05, unit: "×" },
@@ -23,8 +23,8 @@ interface SettingsPanelProps {
 // Tab Cài đặt: giọng đang dùng và các thanh trượt.
 export function SettingsPanel({ hidden, onPickVoice }: SettingsPanelProps) {
   const { settings, setSetting, resetSettings } = usePick(useEditorStore, "settings", "setSetting", "resetSettings");
-  const changed = useEditorStore(selectSettingsChanged);
-  const voice = useVoiceStore(selectVoice);
+  const changed = useEditorStore(selectHasChangedSettings);
+  const voice = useVoiceStore(selectCurrentVoice);
   const presetCount = useVoiceStore((s) => s.presets.length);
 
   return (

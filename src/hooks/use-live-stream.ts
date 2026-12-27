@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { LiveStream, LiveView } from "@/lib/types";
 import { sleep } from "@/services/api-client";
-import { getPart } from "@/services/speech-api";
+import { getLivePart } from "@/services/speech-api";
 
 // Phát trực tiếp trong lúc đang tạo. Các đoạn được nối liền bằng Web Audio nên không hở giữa đoạn.
 // Chưa phát ngay: đo xem máy tạo nhanh hay chậm hơn tốc độ nghe, rồi chờ đủ phần đệm để từ lúc
@@ -161,7 +161,7 @@ export function useLiveStream(item: LiveStream, onState?: (playing: boolean) => 
       while (state.alive && state.fetched < latest.current.ready) {
         const index = state.fetched;
         try {
-          const data = await getPart(stream, index);
+          const data = await getLivePart(stream, index);
           if (!data) throw new Error("chưa có đoạn này");
           const buffer = await context.decodeAudioData(data);
           if (!state.alive) return;

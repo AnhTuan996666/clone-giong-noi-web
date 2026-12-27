@@ -23,7 +23,7 @@ export function cloneVoice(sample: Blob, { name, start, pace, denoise, consent }
 export const deleteVoice = (id: string) => apiFetch(`/api/voices/${id}`, { method: "DELETE" });
 
 /** Nghe thử: { file } nếu đã có sẵn, hoặc { job } nếu máy cần đọc. */
-export const requestPreview = (voice: Voice) =>
+export const createPreview = (voice: Voice) =>
   apiFetch<{ file?: string; job?: string }>("/api/preview", { method: "POST", json: { voice: voice.name, preset: voice.preset } });
 
-export const previewUrl = (file: string) => `/api/preview/${file}`;
+export const getPreviewUrl = (file: string) => `/api/preview/${file}`;

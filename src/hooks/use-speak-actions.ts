@@ -6,38 +6,38 @@ import { useAppStore } from "@/stores/app-store";
 import { useEditorStore } from "@/stores/editor-store";
 import { useHistoryStore } from "@/stores/history-store";
 import { useQueueStore } from "@/stores/queue-store";
-import { selectVoice, useVoiceStore } from "@/stores/voice-store";
+import { selectCurrentVoice, useVoiceStore } from "@/stores/voice-store";
 
 /** Thao tác ở trang Đọc văn bản. */
 export function useSpeakActions() {
   const player = usePlayer();
-  const fail = useAppStore((s) => s.fail);
+  const showError = useAppStore((s) => s.showError);
 
   /** Đưa văn bản đang soạn vào hàng chờ. Trả về true nếu máy chủ đã nhận. */
   const generate = async () => {
     const { text, settings } = useEditorStore.getState();
-    const voice = selectVoice(useVoiceStore.getState());
+    const voice = selectCurrentVoice(useVoiceStore.getState());
     if (!voice || !text.trim()) return false;
-    useAppStore.getState().dismiss();
+    useAppStore.getState().clearNotice();
     try {
-      await useQueueStore.getState().enqueue({ text, voice: voice.name, preset: voice.preset, ...settings });
+      await useQueueStore.getState().addToQueue({ text, voice: voice.name, preset: voice.preset, ...settings });
       return true;
     } catch (e) {
-      fail(e);
+      showError(e);
       return false;
     }
   };
 
   /** Phát một bài trong lịch sử; bấm lại bài đang nạp thì phát / tạm dừng. */
   const play = (item: HistoryItem) => {
-    const { current, setCurrent } = useHistoryStore.getState();
-    if (!useQueueStore.getState().streamId && current?.file === item.file) return player.current?.toggle();
-    useQueueStore.getState().stopFollow();
-    setCurrent({ ...item, auto: true });
+    const { currentItem, setCurrentItem } = useHistoryStore.getState();
+    if (!useQueueStore.getState().liveItemId && currentItem?.file === item.file) return player.current?.toggle();
+    useQueueStore.getState().stopFollowing();
+    setCurrentItem({ ...item, auto: true });
   };
 
   const remove = (item: HistoryItem) => {
-    useHistoryStore.getState().deleteItem(item).catch(fail);
+    useHistoryStore.getState().deleteItem(item).catch(showError);
   };
 
   return { generate, play, remove };

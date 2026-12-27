@@ -1,0 +1,187 @@
+@use "abstracts" as *;
+
+// Tab Cài đặt / Lịch sử bên phải trang Đọc văn bản.
+
+.panel {
+  padding: 14px 16px 16px;
+  position: sticky;
+  top: 20px;
+  height: calc(100dvh - 120px);
+  min-height: 460px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  overflow: hidden;
+}
+
+.tabs {
+  display: flex;
+  gap: 22px;
+  border-bottom: 1px solid transparent;
+
+  button {
+    border: 0;
+    background: none;
+    padding: 4px 0 6px;
+    border-radius: 0;
+    font-size: 16px;
+    color: var(--faint);
+    border-bottom: 2px solid transparent;
+
+    &:hover:enabled { background: none; color: var(--soft); }
+    &[aria-selected="true"] { color: var(--ink); font-weight: 650; border-bottom-color: var(--ink); }
+  }
+}
+
+.count-badge { font-size: 11px; font-weight: 700; background: var(--accent-soft); color: var(--accent); border-radius: 99px; padding: 0 7px; }
+
+.settings, .history { overflow-y: auto; display: grid; gap: 14px; align-content: start; margin: 0 -4px; padding: 0 4px; }
+
+// ── Tab Cài đặt ──────────────────────────────
+.set-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+
+  label { font-weight: 600; }
+  output { min-width: 46px; text-align: center; background: var(--hover); border-radius: 6px; padding: 1px 8px; font-size: 13px; }
+}
+
+// Ô giọng đang chọn, bấm để mở hộp chọn giọng.
+.voice-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  justify-content: flex-start;
+  background: var(--panel);
+  border-color: var(--line);
+  border-radius: 12px;
+  padding: 10px;
+}
+.voice-card:hover:enabled, .rec-box:hover:enabled { border-color: $accent-border; background: #fbfaff; }
+.voice-card .swap {
+  display: flex;
+  @include size(18px);
+  color: var(--soft);
+  margin-left: auto;
+
+  svg { width: 100%; height: 100%; }
+}
+
+.voice-info {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+
+  b { font-weight: 600; @include ellipsis; }
+  small { color: var(--faint); font-size: 12px; }
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+
+  span { font-size: 12px; background: var(--hover); color: var(--soft); border-radius: 6px; padding: 1px 8px; }
+}
+
+hr { border: 0; border-top: 1px solid var(--line); margin: 2px 0; width: 100%; }
+
+// Thanh trượt Tốc độ, Cao độ, Âm lượng.
+.slider { display: grid; gap: 8px; }
+input[type="range"] { width: 100%; accent-color: var(--ink); }
+.slider input[type="range"] {
+  @include range-track(var(--ink), $track-light);
+
+  &::-webkit-slider-thumb { appearance: none; @include size(14px); border-radius: 50%; background: var(--ink); border: 2px solid #fff; box-shadow: 0 0 0 1px var(--ink); }
+  &::-moz-range-thumb { @include size(12px); border-radius: 50%; background: var(--ink); border: 2px solid #fff; }
+}
+
+// ── Ảnh đại diện giọng ───────────────────────
+.avatar {
+  @include size(34px);
+  border-radius: 50%;
+  flex: none;
+  @include center;
+  color: #fff;
+  font-weight: 700;
+  font-size: 14px;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, .25);
+
+  &.lg { @include size(48px); border-radius: 12px; font-size: 18px; }
+}
+.empty-av { background: var(--hover); color: var(--faint); text-shadow: none; }
+
+audio[controls] { width: 100%; height: 36px; }
+
+.empty-state {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding: 60px 10px;
+  color: var(--faint);
+  text-align: center;
+
+  svg { @include size(56px); color: $icon-muted; }
+}
+
+// ── Tab Lịch sử ──────────────────────────────
+.history { gap: 2px; }
+.h-group { color: var(--soft); font-size: 13px; font-weight: 600; padding: 10px 8px 6px; }
+
+.h-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px;
+  border-radius: 12px;
+
+  &:hover, &.on { background: var(--hover); }
+}
+
+.h-play {
+  @include size(44px);
+  flex: none;
+  border: 0;
+  border-radius: 10px;
+  background: var(--hover);
+  color: var(--ink);
+  @include center;
+  padding: 0;
+}
+.h-row:hover .h-play, .h-row.on .h-play { background: #e4e4ea; }
+.h-play {
+  &:hover { background: #dadae2 !important; }
+  svg { @include size(16px); }
+}
+
+.h-text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+
+  b { font-weight: 500; font-size: 14px; @include ellipsis; }
+  small { color: var(--faint); font-size: 12px; }
+}
+
+// Nút xoá, tải, khôi phục: chỉ hiện khi rê chuột vào dòng.
+.h-actions {
+  display: none;
+  align-items: center;
+  gap: 0;
+  flex: none;
+
+  .icon-btn { padding: 5px; }
+  .icon-btn svg { @include size(17px); }
+}
+.h-row:hover .h-actions, .h-row:focus-within .h-actions { display: flex; }
+.h-row.pending b { color: var(--accent); }
+.spinner.dark { border-color: rgba(107, 77, 255, .25); border-top-color: var(--accent); }
+
+@include touch {
+  .h-actions { display: flex; }
+}

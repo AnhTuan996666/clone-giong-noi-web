@@ -1,0 +1,127 @@
+@use "abstracts" as *;
+
+// Danh sách giọng, hộp thoại chọn giọng, nút nghe thử.
+
+// ── Hộp thoại chọn giọng ─────────────────────
+.modal {
+  width: min(940px, calc(100vw - 32px));
+  height: min(720px, calc(100dvh - 48px));
+  border: 0;
+  border-radius: 20px;
+  padding: 22px 24px;
+  box-shadow: $shadow-modal;
+  color: var(--ink);
+
+  &[open] { display: flex; flex-direction: column; gap: 14px; }
+  &::backdrop { background: rgba(20, 20, 28, .45); }
+}
+.modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  h2 { font-size: 21px; font-weight: 700; }
+}
+
+// ── Danh sách giọng ──────────────────────────
+.browser { display: flex; flex-direction: column; gap: 14px; min-height: 0; flex: 1; }
+.library { padding: 18px 20px; }
+
+.search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 0 12px;
+
+  svg { @include size(16px); color: var(--faint); }
+  input { flex: 1; border: 0; padding: 9px 0; font: inherit; background: none; outline: none; }
+  &:focus-within { border-color: var(--accent); }
+}
+
+.voice-list {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+  overflow-y: auto;
+  min-height: 0;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: var(--panel);
+
+    &:hover { background: var(--hover); }
+    &.on { background: var(--accent-soft); }
+  }
+
+  .voice-info { flex: 1; }
+}
+
+.star { color: #f5a623; }
+
+// Nút Dùng / Đang dùng.
+.use {
+  border-radius: 999px;
+  background: var(--ink);
+  color: #fff;
+  border-color: var(--ink);
+  padding: 6px 18px;
+  font-weight: 600;
+  min-width: 112px;
+
+  &:hover:enabled { background: $ink-hover; }
+  &.on { background: var(--accent-2); border-color: var(--accent-2); }
+  &.on:hover:enabled { background: var(--accent); }
+}
+
+// ── Nút nghe thử trên ảnh giọng ──────────────
+.preview-btn {
+  position: relative;
+  padding: 0;
+  border: 0;
+  background: none;
+  border-radius: 12px;
+  flex: none;
+
+  &:hover:enabled { background: none; }
+}
+
+.preview-icon {
+  position: absolute;
+  inset: 0;
+  @include center;
+  border-radius: 12px;
+  color: #fff;
+  background: rgba(15, 15, 25, .45);
+  opacity: 0;
+  transition: opacity .15s;
+
+  svg { @include size(20px); }
+}
+
+.preview-btn {
+  &:hover, &:focus-visible, &.loading, &.playing {
+    .preview-icon { opacity: 1; }
+  }
+  &.playing .preview-icon { background: rgba(107, 77, 255, .7); }
+}
+
+// Vòng xoay chờ.
+.spinner {
+  @include size(18px);
+  border: 2px solid rgba(255, 255, 255, .4);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: spin .8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+@include touch {
+  .preview-icon { opacity: 1; background: rgba(15, 15, 25, .3); }
+}

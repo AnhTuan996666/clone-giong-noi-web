@@ -1,9 +1,9 @@
 "use client";
 
 import type { Voice } from "@/lib/types";
-import { selectBusy, useAppStore } from "@/stores/app-store";
-import { usePick } from "@/stores/use-pick";
-import { selectVoice, useVoiceStore } from "@/stores/voice-store";
+import { selectIsBusy, useAppStore } from "@/stores/app-store";
+import { usePick } from "@/hooks/use-pick";
+import { selectCurrentVoice, useVoiceStore } from "@/stores/voice-store";
 
 const NO_VOICES: Voice[] = [];
 
@@ -11,12 +11,12 @@ const NO_VOICES: Voice[] = [];
 export function useVoices() {
   const { presets, removeVoice } = usePick(useVoiceStore, "presets", "removeVoice");
   const voices = useVoiceStore((s) => s.voices) ?? NO_VOICES;
-  const selected = useVoiceStore(selectVoice);
-  const busy = useAppStore(selectBusy);
-  const fail = useAppStore((s) => s.fail);
+  const selected = useVoiceStore(selectCurrentVoice);
+  const busy = useAppStore(selectIsBusy);
+  const showError = useAppStore((s) => s.showError);
 
   const remove = (voice: Voice) => {
-    if (confirm(`Xoá giọng “${voice.name}”? Không khôi phục lại được.`)) removeVoice(voice).catch(fail);
+    if (confirm(`Xoá giọng “${voice.name}”? Không khôi phục lại được.`)) removeVoice(voice).catch(showError);
   };
 
   return { voices, presets, selected, busy, remove };

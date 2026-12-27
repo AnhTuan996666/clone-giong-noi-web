@@ -36,8 +36,8 @@ export function useQueueSync() {
         }
         if (stop || leaving) return;
         const store = useQueueStore.getState();
-        if (job.status !== "running") store.settle(item, job);
-        else if (job.step !== item.step || job.total !== item.total) store.progress(item.id, job.step, job.total);
+        if (job.status !== "running") store.finishItem(item, job);
+        else if (job.step !== item.step || job.total !== item.total) store.updateProgress(item.id, job.step, job.total);
       }
     };
     const timer = setInterval(tick, JOB_POLL_MS);
@@ -49,6 +49,6 @@ export function useQueueSync() {
     };
   }, [count]);
 
-  const [queue, finished, follow, streamId] = useQueueStore(useShallow((s) => [s.queue, s.finished, s.follow, s.streamId] as const));
-  useEffect(() => { useQueueStore.getState().playNext(); }, [queue, finished, follow, streamId]);
+  const [queue, finishedItems, isFollowing, liveItemId] = useQueueStore(useShallow((s) => [s.queue, s.finishedItems, s.isFollowing, s.liveItemId] as const));
+  useEffect(() => { useQueueStore.getState().playNextLive(); }, [queue, finishedItems, isFollowing, liveItemId]);
 }

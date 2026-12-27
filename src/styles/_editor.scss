@@ -1,0 +1,91 @@
+@use "abstracts" as *;
+
+// Khung soạn văn bản ở trang Đọc văn bản.
+
+.workspace { display: grid; grid-template-columns: minmax(0, 1fr) 350px; gap: 16px; align-items: start; }
+.main-col { min-width: 0; }
+
+.editor {
+  display: flex;
+  flex-direction: column;
+  height: calc(100dvh - 120px);
+  min-height: 460px;
+
+  textarea {
+    flex: 1;
+    border: 0;
+    border-radius: var(--radius) var(--radius) 0 0;
+    padding: 20px 18px;
+    font: inherit;
+    font-size: 15px;
+    line-height: 2;
+    resize: none;
+    color: var(--ink);
+    background: none;
+
+    &:focus-visible { outline: none; }
+  }
+
+  &:focus-within { border-color: $accent-border; }
+}
+
+.editor-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  margin: 0 16px;
+  border-bottom: 1px solid var(--line);
+
+  .count { margin-left: auto; color: var(--soft); font-size: 13px; }
+}
+
+.editor-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 16px; }
+
+.lang {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 7px 12px;
+  font-size: 13.5px;
+  color: var(--soft);
+
+  svg { @include size(16px); }
+}
+
+// Nút nhỏ viền mảnh: Ngắt, Âm thanh, bộ lọc giọng.
+.chip {
+  border: 1px solid var(--line);
+  background: #fff;
+  border-radius: 8px;
+  padding: 4px 10px;
+  font-size: 13px;
+  color: var(--soft);
+
+  code { font: inherit; color: var(--ink); }
+  &:hover:enabled { border-color: $accent-border; color: var(--accent); }
+  &[aria-pressed="true"] { background: var(--accent-soft); border-color: $accent-border-on; color: var(--accent); font-weight: 600; }
+}
+
+// Menu Âm thanh bật lên phía trên nút.
+.pop-wrap { position: relative; }
+.pop {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 0;
+  z-index: 5;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 6px;
+  display: grid;
+  gap: 2px;
+  min-width: 170px;
+  box-shadow: $shadow-pop;
+
+  button { border: 0; justify-content: flex-start; padding: 7px 10px; }
+  .hint { padding: 4px 10px 2px; font-size: 12px; }
+}

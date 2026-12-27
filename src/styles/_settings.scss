@@ -1,0 +1,62 @@
+@use "abstracts" as *;
+
+// Trang Cài đặt.
+
+.setting {
+  padding: 20px 22px;
+  display: grid;
+  gap: 10px;
+
+  .label { font-weight: 500; font-size: 13.5px; }
+}
+
+.setting-head { display: flex; gap: 14px; align-items: flex-start; margin-bottom: 6px; }
+
+.setting-icon {
+  @include size(40px);
+  border-radius: 10px;
+  @include center;
+  flex: none;
+  background: var(--accent-soft);
+  color: var(--accent);
+
+  svg { @include size(20px); }
+}
+
+// Ô đường dẫn và các nút bên cạnh.
+.path-row {
+  display: flex;
+  gap: 8px;
+
+  input { flex: 1; min-width: 0; font-family: $font-mono; font-size: 13.5px; }
+  button { flex: none; white-space: nowrap; }
+}
+.path-row button svg, .setting-foot button svg { @include size(16px); }
+
+.setting-meta { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; color: var(--soft); font-size: 13px; }
+
+.setting-foot {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 8px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+
+  .faint { flex: 1; font-size: 12.5px; }
+}
+
+// Dòng "Đã lưu".
+.setting .ok {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  color: $green;
+  font-size: 13.5px;
+
+  svg { @include size(16px); }
+}
+
+@include mobile {
+  .path-row, .setting-foot { flex-wrap: wrap; }
+}

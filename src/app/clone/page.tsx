@@ -16,7 +16,7 @@ export default function ClonePage() {
   const count = useVoiceStore((s) => s.voices?.length ?? 0);
 
   const use = (name: string) => {
-    useVoiceStore.getState().selectByName(name);
+    useVoiceStore.getState().setSelectedVoiceByName(name);
     router.push(ROUTES.SPEAK);
   };
 
@@ -31,37 +31,37 @@ export default function ClonePage() {
 
       <h3 className="label">Đoạn mẫu đã tải <span className="faint">{f.sample ? 1 : 0}/1</span></h3>
       {f.sample ? (
-        <SampleCard sample={f.sample} start={f.start} span={f.span} minSeconds={L.minSeconds} paused={f.busy}
-          onStart={(start) => f.update({ start })} onError={(error) => f.update({ error })}
+        <SampleCard sample={f.sample} start={f.sampleStart} span={f.span} minSeconds={L.minSeconds} paused={f.busy}
+          onStart={(start) => f.updateForm({ sampleStart: start })} onError={(error) => f.updateForm({ error })}
           onRemove={f.removeSample} onMeasured={f.setMeasured} />
       ) : <SampleTips />}
 
       <h3 className="label">Cài đặt nâng cao <span className="faint">(Không bắt buộc)</span></h3>
       <div className="adv">
-        <Toggle checked={f.denoise} onChange={(denoise) => f.update({ denoise })} label="Lọc tiếng ồn nền"
+        <Toggle checked={f.shouldDenoise} onChange={(denoise) => f.updateForm({ shouldDenoise: denoise })} label="Lọc tiếng ồn nền"
           tip="Bớt tiếng ồn trong đoạn mẫu. Đoạn mẫu đã sạch thì có thể tắt để giữ chi tiết giọng." />
-        <Toggle checked={f.fast} onChange={f.setFast} label="Đọc nhanh hơn"
+        <Toggle checked={f.isFastPace} onChange={f.setFast} label="Đọc nhanh hơn"
           tip="Nói nhanh đoạn mẫu lên 1,3 lần trước khi clone, giọng đọc ra cũng nhanh theo. Giống giọng gốc kém đi một chút." />
       </div>
 
       <h3 className="label">Văn bản nghe thử</h3>
       <div className="preview-box">
-        <textarea aria-label="Văn bản nghe thử" maxLength={L.trialMax} value={f.trial} onChange={(e) => f.update({ trial: e.target.value })}
+        <textarea aria-label="Văn bản nghe thử" maxLength={L.trialMax} value={f.trialText} onChange={(e) => f.updateForm({ trialText: e.target.value })}
           placeholder="Câu sẽ được đọc bằng giọng mới ngay sau khi clone" />
         <div className="row">
-          <span className="faint">{f.trial.length} / {L.trialMax} ký tự</span>
-          <button className="icon-btn" aria-label="Xoá văn bản nghe thử" title="Xoá" disabled={!f.trial} onClick={() => f.update({ trial: "" })}>
+          <span className="faint">{f.trialText.length} / {L.trialMax} ký tự</span>
+          <button className="icon-btn" aria-label="Xoá văn bản nghe thử" title="Xoá" disabled={!f.trialText} onClick={() => f.updateForm({ trialText: "" })}>
             {Icon.eraser}
           </button>
         </div>
       </div>
 
       <h3 className="label"><label htmlFor="name">Tên giọng</label></h3>
-      <input id="name" type="text" maxLength={L.nameMax} value={f.name} autoComplete="off"
-        onChange={(e) => f.update({ name: e.target.value })} placeholder="Ví dụ: Giọng của tôi" />
+      <input id="name" type="text" maxLength={L.nameMax} value={f.voiceName} autoComplete="off"
+        onChange={(e) => f.updateForm({ voiceName: e.target.value })} placeholder="Ví dụ: Giọng của tôi" />
 
       <label className="check consent">
-        <input type="checkbox" checked={f.consent} onChange={(e) => f.update({ consent: e.target.checked })} />
+        <input type="checkbox" checked={f.hasConsent} onChange={(e) => f.updateForm({ hasConsent: e.target.checked })} />
         Tôi xác nhận đây là giọng của tôi, hoặc chủ giọng đã đồng ý cho tôi clone, và tôi sẽ không dùng giọng này để giả danh,
         lừa đảo hay gán cho ai lời họ không nói.
       </label>
@@ -75,7 +75,7 @@ export default function ClonePage() {
       <TaskStatus />
 
       <CloneResults results={f.results} onUse={use}
-        onHeard={(name) => useCloneStore.getState().updateResult(name, { heard: true })} />
+        onHeard={(name) => useCloneStore.getState().updateResult(name, { hasAutoPlayed: true })} />
     </div>
   );
 }

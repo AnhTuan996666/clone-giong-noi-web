@@ -4,7 +4,7 @@ import type { RefObject } from "react";
 import { Icon } from "@/components/ui";
 import { useTextInsert } from "@/hooks/use-text-insert";
 import { useQueueStore } from "@/stores/queue-store";
-import { selectVoice, useVoiceStore } from "@/stores/voice-store";
+import { selectCurrentVoice, useVoiceStore } from "@/stores/voice-store";
 
 const SOUNDS = ["[cười]", "[thở dài]", "[hắng giọng]"];
 
@@ -17,7 +17,7 @@ interface EditorProps {
 // Khung soạn văn bản: chèn chỗ ngắt, âm thanh, đếm ký tự và nút Tạo.
 export function Editor({ box, onGenerate }: EditorProps) {
   const { text, setText, insert, clear, soundsOpen, toggleSounds } = useTextInsert(box);
-  const hasVoice = useVoiceStore((s) => selectVoice(s) != null);
+  const hasVoice = useVoiceStore((s) => selectCurrentVoice(s) != null);
   const queued = useQueueStore((s) => s.queue.length > 0);
   const canGenerate = hasVoice && !!text.trim();
 

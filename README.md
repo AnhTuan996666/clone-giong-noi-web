@@ -64,14 +64,25 @@ src/
     voices/               VoiceBrowser, VoicePicker, PreviewButton
     ui/                   Icon, Avatar, Toggle, Notice
     TaskStatus.tsx        Tiến độ việc nền và thông báo
-  hooks/                  Logic của giao diện
+  hooks/                  Logic và state của giao diện (component chỉ còn Props và JSX)
+    use-speak-page.ts     Trang Đọc: ô soạn, tab, hộp chọn giọng
     use-speak-actions.ts  Tạo, phát, xoá bài ở trang Đọc
+    use-text-insert.ts    Chèn chỗ ngắt, âm thanh vào ô soạn
     use-queue-sync.ts     Hỏi tiến độ hàng chờ với máy chủ, tự phát bài kế
+    use-live-stream.ts    Phát trực tiếp bằng Web Audio trong lúc đang tạo
+    use-audio-file.ts     Phát file MP3 trên thanh phát
     use-clone-form.ts     Toàn bộ logic trang Clone
+    use-sample-player.ts  Nghe thử đoạn mẫu
+    use-file-drop.ts      Kéo thả file
+    use-recorder.ts       Thu âm bằng micro
     use-output-folder.ts  Trang Cài đặt
     use-voices.ts         Danh sách giọng, xoá giọng
+    use-voice-filter.ts   Tìm và lọc giọng
+    use-voice-picker.ts   Hộp thoại chọn giọng
     use-voice-preview.ts  Nghe thử giọng
-    use-recorder.ts       Thu âm bằng micro
+    use-app-start.ts      Nạp dữ liệu khi mở web
+    use-speak-player-visibility.ts  Ẩn/hiện thanh phát khi đổi trang
+    use-pick.ts           Lấy nhiều trường của store, chỉ render lại khi các trường đó đổi
   stores/                 Trạng thái chung (Zustand), một store một mảng
     app-store.ts          Thông báo, việc nền đang chạy, tab đang mở
     voice-store.ts        Giọng và giọng đang chọn
@@ -80,13 +91,14 @@ src/
     queue-store.ts        Hàng chờ đọc và phát trực tiếp lần lượt
     clone-store.ts        Form Clone, giữ khi chuyển trang
     persist.ts            Lưu một số trường vào trình duyệt để F5 không mất
+                          Quy ước tên: action là động từ (addToQueue, showError), boolean có is/has (isPlaying)
   services/               Gọi API: api-client.ts (dùng chung), voices-api, speech-api, jobs-api, settings-api
   lib/
     types.ts              Kiểu dữ liệu dùng chung
     constants.ts          Hằng số: đường dẫn trang, giới hạn (máy chủ dùng chung để kiểm tra lại)
     format.ts, storage.ts Định dạng giờ / dung lượng, đọc ghi trình duyệt
     server/               Chạy trên máy chủ: bật Python, đường dẫn, cài đặt, gửi file (đọc src/lib/server/README.md)
-  styles/                 CSS theo từng khu, nạp theo thứ tự trong app/layout.tsx
+  styles/                 SCSS: globals.scss nạp các phần theo thứ tự; abstracts/ chứa biến và mixin
 worker/                   Phần Python
   main.py                 Tiến trình do Node.js bật, nhận việc qua stdin, trả kết quả qua stdout
   download_model.py       Tải sẵn model, chạy trong npm run setup
@@ -97,7 +109,7 @@ tests/                    Test Python và model giả (tests/fake)
 data/                     Giọng, kết quả, model và nhật ký. Git bỏ qua thư mục này
 ```
 
-Luồng một lần đọc văn bản: `useSpeakActions` → `queue-store.enqueue` → `services/speech-api` → `POST /api/speak` → `lib/server/worker.ts` gửi việc cho `worker/main.py` → `clonegiong/jobs.py` đọc từng đoạn, ghi vào `data/tam/doan-<mã>/` để phát trực tiếp → xong thì lưu MP3 vào thư mục đã chọn. Trong lúc đó `useQueueSync` hỏi tiến độ và `LivePlayer` phát các đoạn đã xong.
+Luồng một lần đọc văn bản: `useSpeakActions` → `queue-store.addToQueue` → `services/speech-api` → `POST /api/speak` → `lib/server/worker.ts` gửi việc cho `worker/main.py` → `clonegiong/jobs.py` đọc từng đoạn, ghi vào `data/tam/doan-<mã>/` để phát trực tiếp → xong thì lưu MP3 vào thư mục đã chọn. Trong lúc đó `useQueueSync` hỏi tiến độ và `LivePlayer` phát các đoạn đã xong.
 
 ## Kiểm thử
 

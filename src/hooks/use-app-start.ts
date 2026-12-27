@@ -13,7 +13,7 @@ export function useAppStart(): boolean {
     hydrateStores(); // phải nạp trước, để biết giọng đang chọn lần trước
     useVoiceStore.getState().fetchVoices().catch((error) => {
       useVoiceStore.setState({ voices: [] });
-      useAppStore.getState().fail(error);
+      useAppStore.getState().showError(error);
     });
   }, []);
 

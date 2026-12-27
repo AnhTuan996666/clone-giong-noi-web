@@ -38,7 +38,7 @@ export const useEditorStore = create<EditorState>((set) => ({
   resetSettings: () => set({ settings: DEFAULT_SETTINGS }),
 }));
 
-export const selectSettingsChanged = (s: EditorState) => SETTING_KEYS.some((k) => s.settings[k] !== DEFAULT_SETTINGS[k]);
+export const selectHasChangedSettings = (s: EditorState) => SETTING_KEYS.some((k) => s.settings[k] !== DEFAULT_SETTINGS[k]);
 
 persistFields(useEditorStore, {
   text: { key: KEYS.text, read: (v) => (typeof v === "string" ? v : "") },

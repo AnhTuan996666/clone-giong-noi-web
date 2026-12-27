@@ -3,7 +3,7 @@ import type { HistoryItem, Job, LiveStream, QueueItem, SpeakRequest } from "@/li
 import { KEYS } from "@/lib/storage";
 import { arrayOf, hasStrings, patchBy, removeBy } from "@/lib/utils";
 import { cancelJob } from "@/services/jobs-api";
-import { speak } from "@/services/speech-api";
+import { createSpeech } from "@/services/speech-api";
 import { useAppStore } from "./app-store";
 import { useHistoryStore } from "./history-store";
 import { persistFields } from "./persist";
@@ -18,116 +18,116 @@ import { persistFields } from "./persist";
  */
 
 /** Bài đã xong (hay bị dừng) mà chưa nghe trực tiếp hết. final: bản hoàn chỉnh, null nếu bị dừng. */
-interface Finished {
-  final: HistoryItem | null;
+interface FinishedItem {
+  finalItem: HistoryItem | null;
   total: number;
   at: number;
 }
 
 interface QueueState {
   queue: QueueItem[];
-  finished: Record<string, Finished>;
+  finishedItems: Record<string, FinishedItem>;
   /** Bài đang phát trực tiếp. */
-  streamId: string | null;
-  follow: boolean;
+  liveItemId: string | null;
+  isFollowing: boolean;
 
-  enqueue: (request: SpeakRequest) => Promise<void>;
-  cancel: (item: QueueItem) => void;
+  addToQueue: (request: SpeakRequest) => Promise<void>;
+  cancelItem: (item: QueueItem) => void;
   /** Bấm nghe trực tiếp một bài đang tạo. */
-  listen: (item: QueueItem) => void;
+  listenLive: (item: QueueItem) => void;
   /** Người dùng tự chọn bài trong lịch sử. */
-  stopFollow: () => void;
-  progress: (id: string, step?: number, total?: number) => void;
+  stopFollowing: () => void;
+  updateProgress: (id: string, step?: number, total?: number) => void;
   /** Một bài đã kết thúc: xong, lỗi hay bị dừng. */
-  settle: (item: QueueItem, job: Pick<Job, "status" | "file" | "total" | "message">) => void;
+  finishItem: (item: QueueItem, job: Pick<Job, "status" | "file" | "total" | "message">) => void;
   /** Đang đi theo mà không phát gì: phát bài cũ nhất chưa nghe đã có đoạn đọc xong. */
-  playNext: () => void;
+  playNextLive: () => void;
   /** Phát trực tiếp xong một bài: nạp file hoàn chỉnh vào thanh phát để tua và tải. */
-  streamEnd: () => void;
+  finishLive: () => void;
 }
 
-const played = new Set<string>(); // bài đã nghe trực tiếp xong, hoặc người dùng bỏ qua
+const listenedIds = new Set<string>(); // bài đã nghe trực tiếp xong, hoặc người dùng bỏ qua
 
 export const useQueueStore = create<QueueState>((set, get) => ({
   queue: [],
-  finished: {},
-  streamId: null,
-  follow: true,
+  finishedItems: {},
+  liveItemId: null,
+  isFollowing: true,
 
-  async enqueue(request) {
-    const { job } = await speak(request);
-    get().queue.forEach((x) => played.delete(x.id)); // đi theo lại cả các bài đang chờ
-    set((s) => ({ queue: [...s.queue, { ...request, text: request.text.trim(), id: job, at: Date.now() }], follow: true }));
+  async addToQueue(request) {
+    const { job } = await createSpeech(request);
+    get().queue.forEach((x) => listenedIds.delete(x.id)); // đi theo lại cả các bài đang chờ
+    set((s) => ({ queue: [...s.queue, { ...request, text: request.text.trim(), id: job, at: Date.now() }], isFollowing: true }));
   },
 
-  cancel(item) {
+  cancelItem(item) {
     cancelJob(item.id);
     // Chưa bắt đầu thì bỏ khỏi hàng chờ ngay; đang tạo thì đợi máy chủ báo đã dừng.
     if (!item.step) set((s) => ({ queue: removeBy(s.queue, "id", item.id) }));
   },
 
-  listen(item) {
-    played.delete(item.id);
-    set({ follow: true, streamId: item.id });
+  listenLive(item) {
+    listenedIds.delete(item.id);
+    set({ isFollowing: true, liveItemId: item.id });
   },
 
-  stopFollow() {
-    get().queue.forEach((q) => played.add(q.id));
-    set({ finished: {}, streamId: null, follow: false });
+  stopFollowing() {
+    get().queue.forEach((q) => listenedIds.add(q.id));
+    set({ finishedItems: {}, liveItemId: null, isFollowing: false });
   },
 
-  progress(id, step, total) {
+  updateProgress(id, step, total) {
     set((s) => ({ queue: patchBy(s.queue, "id", id, { step, total }) }));
   },
 
-  settle(item, job) {
-    const { follow, streamId } = get();
-    const keepForListening = (f: Omit<Finished, "at">) =>
-      set((s) => ({ finished: { ...s.finished, [item.id]: { ...f, at: item.at } } }));
+  finishItem(item, job) {
+    const { isFollowing, liveItemId } = get();
+    const keepForListening = (f: Omit<FinishedItem, "at">) =>
+      set((s) => ({ finishedItems: { ...s.finishedItems, [item.id]: { ...f, at: item.at } } }));
     set((s) => ({ queue: removeBy(s.queue, "id", item.id) }));
     if (job.status === "done" && job.file) {
       const { text, voice, speed, pitch, volume } = item;
       const final: HistoryItem = { text, voice, speed, pitch, volume, file: job.file, at: Date.now() };
       useHistoryStore.getState().addHistory(final);
       // Bài xong vẫn được nghe trực tiếp từ các đoạn đã lưu, theo đúng thứ tự.
-      if (follow) keepForListening({ final, total: job.total ?? 0 });
+      if (isFollowing) keepForListening({ finalItem: final, total: job.total ?? 0 });
       return;
     }
-    if (streamId === item.id) keepForListening({ final: null, total: item.step ?? 0 }); // nghe nốt phần đã đọc
-    if (job.status !== "cancelled") useAppStore.getState().fail(job.message || "Có lỗi khi tạo giọng nói.");
+    if (liveItemId === item.id) keepForListening({ finalItem: null, total: item.step ?? 0 }); // nghe nốt phần đã đọc
+    if (job.status !== "cancelled") useAppStore.getState().showError(job.message || "Có lỗi khi tạo giọng nói.");
   },
 
-  playNext() {
-    const { follow, streamId, queue, finished } = get();
-    if (!follow || streamId) return;
+  playNextLive() {
+    const { isFollowing, liveItemId, queue, finishedItems } = get();
+    if (!isFollowing || liveItemId) return;
     const next = [
       ...queue.filter((q) => (q.step ?? 0) > 0).map((q) => ({ id: q.id, at: q.at })),
-      ...Object.entries(finished).map(([id, f]) => ({ id, at: f.at })),
-    ].sort((a, b) => a.at - b.at).find((c) => !played.has(c.id));
-    if (next) set({ streamId: next.id });
+      ...Object.entries(finishedItems).map(([id, f]) => ({ id, at: f.at })),
+    ].sort((a, b) => a.at - b.at).find((c) => !listenedIds.has(c.id));
+    if (next) set({ liveItemId: next.id });
   },
 
-  streamEnd() {
-    const id = get().streamId;
+  finishLive() {
+    const id = get().liveItemId;
     if (!id) return;
-    played.add(id);
-    const final = get().finished[id]?.final;
+    listenedIds.add(id);
+    const final = get().finishedItems[id]?.finalItem;
     set((s) => {
-      const rest = { ...s.finished };
+      const rest = { ...s.finishedItems };
       delete rest[id];
-      return { streamId: null, finished: rest };
+      return { liveItemId: null, finishedItems: rest };
     });
-    if (final) useHistoryStore.getState().setCurrent(final);
+    if (final) useHistoryStore.getState().setCurrentItem(final);
   },
 }));
 
 /** Bài đang phát trực tiếp, cho thanh phát. Trả về đối tượng mới: dùng kèm useShallow. */
-export function selectLive({ streamId, queue, finished }: QueueState): LiveStream | null {
-  if (!streamId) return null;
-  const q = queue.find((x) => x.id === streamId);
+export function selectLiveStream({ liveItemId, queue, finishedItems: finished }: QueueState): LiveStream | null {
+  if (!liveItemId) return null;
+  const q = queue.find((x) => x.id === liveItemId);
   if (q) return { stream: q.id, voice: q.voice, text: q.text, ready: q.step ?? 0, total: q.total ?? 0, done: false };
-  const f = finished[streamId];
-  if (f) return { stream: streamId, voice: f.final?.voice ?? "", text: f.final?.text ?? "", ready: f.total, total: f.total, done: true };
+  const f = finished[liveItemId];
+  if (f) return { stream: liveItemId, voice: f.finalItem?.voice ?? "", text: f.finalItem?.text ?? "", ready: f.total, total: f.total, done: true };
   return null;
 }
 

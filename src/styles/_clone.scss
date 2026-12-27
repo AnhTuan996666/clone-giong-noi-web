@@ -1,0 +1,172 @@
+@use "abstracts" as *;
+
+// Trang Clone giọng.
+
+.clone-page {
+  .sub { margin-bottom: 16px; }
+  .label { font-weight: 500; font-size: 14.5px; margin-top: 14px; }
+}
+.faint { color: var(--faint); font-weight: 400; font-size: 13px; }
+
+// ── Đưa giọng mẫu vào: kéo thả file hoặc thu âm ──
+.import { display: grid; grid-template-columns: 1.65fr auto 1fr; gap: 14px; align-items: stretch; }
+
+.drop, .rec-box {
+  min-height: 180px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-radius: 12px;
+  background: $surface-muted;
+  text-align: center;
+  cursor: pointer;
+  padding: 18px;
+}
+
+.drop {
+  border: 1.5px dashed #dcdde3;
+
+  &:hover, &.over { border-color: var(--accent); background: var(--accent-soft); }
+  &.off { cursor: default; opacity: .6; }
+}
+
+.rec-box {
+  border: 1px solid var(--line);
+  background: #fafafb;
+
+  &.rec { border-color: var(--red); background: $red-soft; }
+  &.rec .drop-icon { color: var(--red); }
+}
+
+.drop, .rec-box {
+  b { font-weight: 500; font-size: 14px; }
+  small { color: var(--faint); font-size: 11.5px; }
+}
+
+.drop-icon {
+  color: var(--accent);
+
+  svg { @include size(30px); }
+}
+
+// Chữ "hoặc" giữa hai ô, có vạch kẻ dọc.
+.or {
+  position: relative;
+  @include center;
+  width: 34px;
+  color: var(--faint);
+  font-size: 12px;
+
+  &::before { content: ""; position: absolute; inset: 0 50%; border-left: 1px solid var(--line); }
+  span { position: relative; background: var(--bg); padding: 4px 0; }
+}
+
+// ── Mẹo và đoạn mẫu ──────────────────────────
+.tips {
+  display: flex;
+  gap: 12px;
+  background: $surface-muted;
+  border-radius: 10px;
+  padding: 14px 16px;
+  color: var(--faint);
+  font-size: 12.5px;
+
+  p + p { margin-top: 10px; }
+}
+.tip-icon svg, .tip svg { @include size(16px); }
+.tip { color: var(--accent); display: inline-flex; }
+
+.sample-card {
+  display: grid;
+  gap: 10px;
+  background: $surface-muted;
+  border-radius: 10px;
+  padding: 12px;
+
+  input[type="range"] { accent-color: var(--accent); }
+}
+
+// ── Tuỳ chọn: công tắc bật/tắt ───────────────
+.adv { display: grid; gap: 10px; }
+
+.adv-toggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13.5px;
+  color: var(--soft);
+  cursor: pointer;
+  width: fit-content;
+
+  input {
+    appearance: none;
+    flex: none;
+    width: 28px;
+    height: 16px;
+    border-radius: 99px;
+    background: #d9d9e0;
+    position: relative;
+    cursor: pointer;
+    margin: 0;
+    transition: background .15s;
+
+    // Nút tròn trắng trượt sang phải khi bật.
+    &::after {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      @include size(12px);
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, .2);
+      transition: transform .15s;
+    }
+
+    &:checked { background: var(--accent); }
+    &:checked::after { transform: translateX(12px); }
+  }
+}
+
+// Ô câu nghe thử.
+.preview-box {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 12px 14px 8px;
+  display: grid;
+  gap: 6px;
+
+  &:focus-within { border-color: var(--accent); }
+  textarea { border: 0; padding: 0; resize: none; min-height: 64px; font: inherit; font-size: 13.5px; font-weight: 500; outline: none; background: none; }
+  .row { justify-content: space-between; }
+}
+
+.consent { font-size: 12.5px; line-height: 1.7; margin-top: 10px; }
+.clone-foot { display: flex; justify-content: flex-end; align-items: center; gap: 16px; margin-top: 12px; }
+
+// ── Giọng vừa clone ──────────────────────────
+.clone-results { margin-top: 26px; display: grid; gap: 10px; }
+.empty-results { font-size: 14.5px; font-weight: 500; color: var(--soft); }
+.result-card { display: flex; align-items: center; gap: 14px; border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+
+.result-main {
+  flex: 1;
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+
+  small { display: inline-flex; align-items: center; gap: 8px; }
+  .spinner { @include size(14px); }
+}
+
+@include mobile {
+  .import { grid-template-columns: 1fr; }
+  .or {
+    width: auto;
+    height: 20px;
+
+    &::before { inset: 50% 0; border-left: 0; border-top: 1px solid var(--line); }
+  }
+}

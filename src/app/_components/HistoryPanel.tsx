@@ -3,10 +3,10 @@
 import type { HistoryItem, QueueItem } from "@/lib/types";
 import { dayLabel, hour } from "@/lib/format";
 import { Icon } from "@/components/ui";
-import { audioUrl } from "@/services/speech-api";
+import { getAudioUrl } from "@/services/speech-api";
 import { useHistoryStore } from "@/stores/history-store";
 import { useQueueStore } from "@/stores/queue-store";
-import { usePick } from "@/stores/use-pick";
+import { usePick } from "@/hooks/use-pick";
 
 interface HistoryPanelProps {
   hidden: boolean;
@@ -18,21 +18,21 @@ interface HistoryPanelProps {
 
 // Tab Lịch sử: các bài đang tạo / đang chờ ở trên, các bản đã đọc nhóm theo ngày ở dưới.
 export function HistoryPanel({ hidden, onPlay, onRemove, onRestore }: HistoryPanelProps) {
-  const { queue, streamId, listen, cancel } = usePick(useQueueStore, "queue", "streamId", "listen", "cancel");
-  const { history, current, playing } = usePick(useHistoryStore, "history", "current", "playing");
+  const { queue, liveItemId, listenLive, cancelItem } = usePick(useQueueStore, "queue", "liveItemId", "listenLive", "cancelItem");
+  const { history, currentItem, isPlaying } = usePick(useHistoryStore, "history", "currentItem", "isPlaying");
 
   return (
     <div className="history" hidden={hidden}>
-      {queue.map((q, i) => <QueueRow key={q.id} item={q} index={i} live={streamId === q.id} onListen={listen} onCancel={cancel} />)}
+      {queue.map((q, i) => <QueueRow key={q.id} item={q} index={i} live={liveItemId === q.id} onListen={listenLive} onCancel={cancelItem} />)}
       {history.map((r, i) => {
         const group = dayLabel(r.at);
-        const on = current?.file === r.file;
+        const on = currentItem?.file === r.file;
         return (
           <div key={r.file}>
             {(i === 0 || dayLabel(history[i - 1].at) !== group) && <p className="h-group">{group}</p>}
             <div className={`h-row ${on ? "on" : ""}`}>
-              <button className="h-play" onClick={() => onPlay(r)} aria-label={on && playing ? "Tạm dừng" : "Phát"}>
-                {on && playing ? Icon.pause : Icon.play}
+              <button className="h-play" onClick={() => onPlay(r)} aria-label={on && isPlaying ? "Tạm dừng" : "Phát"}>
+                {on && isPlaying ? Icon.pause : Icon.play}
               </button>
               <span className="h-text" title={r.text}>
                 <b>{r.text}</b>
@@ -43,7 +43,7 @@ export function HistoryPanel({ hidden, onPlay, onRemove, onRestore }: HistoryPan
                   onClick={() => onRemove(r)}>{Icon.trash}</button>
                 <button className="icon-btn" aria-label="Đưa văn bản về ô soạn" title="Đưa văn bản này về ô soạn"
                   onClick={() => onRestore(r)}>{Icon.restore}</button>
-                <a className="icon-btn" href={audioUrl(r.file, true)} aria-label="Tải MP3" title="Tải MP3">{Icon.download}</a>
+                <a className="icon-btn" href={getAudioUrl(r.file, true)} aria-label="Tải MP3" title="Tải MP3">{Icon.download}</a>
               </span>
             </div>
           </div>
