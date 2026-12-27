@@ -85,7 +85,7 @@ src/
     types.ts              Kiểu dữ liệu dùng chung
     constants.ts          Hằng số: đường dẫn trang, giới hạn (máy chủ dùng chung để kiểm tra lại)
     format.ts, storage.ts Định dạng giờ / dung lượng, đọc ghi trình duyệt
-    server/               Chạy trên máy chủ: bật Python, đường dẫn, cài đặt (cau-hinh.json), kiểm tra đầu vào, gửi file
+    server/               Chạy trên máy chủ: bật Python, đường dẫn, cài đặt, gửi file (đọc src/lib/server/README.md)
   styles/                 CSS theo từng khu, nạp theo thứ tự trong app/layout.tsx
 worker/                   Phần Python
   main.py                 Tiến trình do Node.js bật, nhận việc qua stdin, trả kết quả qua stdout

@@ -2,12 +2,22 @@ import { createHash } from "node:crypto";
 import { exists, joinPath, removeFile } from "./files";
 import { PREVIEWS } from "./paths";
 
-// Mỗi giọng một file nghe thử, tên file là mã băm của loại giọng + tên giọng.
-export const previewKey = (voice: string, preset: boolean) =>
-  createHash("sha256").update(`${preset ? "mau" : "toi"}:${voice}`).digest("hex").slice(0, 16);
+// Bản nghe thử: mỗi giọng một file MP3 ngắn trong data/nghe-thu.
+// Tên file là mã băm 16 ký tự của "mau:<tên>" (giọng mẫu) hoặc "toi:<tên>" (giọng đã clone).
 
-export const previewFile = (key: string) => joinPath(PREVIEWS, `${key}.mp3`);
+export function previewKey(voiceName: string, isPreset: boolean): string {
+  const text = `${isPreset ? "mau" : "toi"}:${voiceName}`;
+  return createHash("sha256").update(text).digest("hex").slice(0, 16);
+}
 
-export const hasPreview = (key: string) => exists(previewFile(key));
+export function previewFile(key: string): string {
+  return joinPath(PREVIEWS, `${key}.mp3`);
+}
 
-export const removePreview = (voice: string, preset: boolean) => removeFile(previewFile(previewKey(voice, preset)));
+export function hasPreview(key: string): Promise<boolean> {
+  return exists(previewFile(key));
+}
+
+export async function removePreview(voiceName: string, isPreset: boolean): Promise<void> {
+  await removeFile(previewFile(previewKey(voiceName, isPreset)));
+}

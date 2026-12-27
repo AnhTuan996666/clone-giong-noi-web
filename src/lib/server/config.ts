@@ -1,50 +1,77 @@
 import fs from "node:fs";
 import path from "node:path";
-import { joinPath, readJsonFileSync } from "./files";
+import { readJsonFileSync } from "./files";
+import { CONFIG_FILE, DEFAULT_OUTPUTS } from "./paths";
 
-// Cài đặt riêng của máy này, lưu trong cau-hinh.json ở gốc dự án (không đẩy lên git).
-const MAX_PAST = 10;
+// Cài đặt thư mục lưu audio, ghi trong file cau-hinh.json ở gốc dự án.
+//
+// Ví dụ nội dung file:
+// {
+//   "outputDir": "D:\\Audio",                 <- thư mục đang dùng
+//   "pastOutputDirs": ["C:\\Audio cu"]        <- thư mục đã dùng trước đó
+// }
+//
+// Vì sao nhớ thư mục cũ: đổi sang thư mục mới thì các bài đã tạo vẫn nằm ở thư mục cũ,
+// phải biết chỗ đó mới phát, tải và xoá được.
 
-interface StoredConfig {
-  /** Thư mục lưu audio, chọn trong trang Cài đặt. Không có là dùng thư mục mặc định. */
+/** Nhớ tối đa bao nhiêu thư mục cũ. */
+const MAX_PAST_DIRS = 10;
+
+interface ConfigFile {
   outputDir?: string;
-  /** Các thư mục audio đã dùng trước đó, để bài cũ vẫn phát được. */
   pastOutputDirs?: string[];
 }
 
-export interface AppConfig {
-  outputDir: () => string;
-  /** Thư mục audio đang dùng, rồi các thư mục đã dùng trước đó, rồi thư mục mặc định. */
-  outputDirs: () => string[];
-  /** Đổi thư mục lưu audio, nhớ lại thư mục cũ để các bài đã tạo vẫn phát và tải được. */
-  saveOutputDir: (dir: string) => void;
+function readConfig(): ConfigFile {
+  return readJsonFileSync<ConfigFile>(CONFIG_FILE, {});
 }
 
-export function createConfig(root: string, defaultOutputDir: string): AppConfig {
-  const file = joinPath(root, "cau-hinh.json");
-  const read = () => readJsonFileSync<StoredConfig>(file, {});
+/** Ghi cài đặt. Không còn gì đáng lưu thì xoá luôn file, quay về mặc định. */
+function writeConfig(config: ConfigFile): void {
+  const toSave: ConfigFile = {};
+  if (config.outputDir) toSave.outputDir = config.outputDir;
+  if (config.pastOutputDirs && config.pastOutputDirs.length > 0) toSave.pastOutputDirs = config.pastOutputDirs;
 
-  const write = (config: StoredConfig) => {
-    const clean = Object.fromEntries(Object.entries(config).filter(([, v]) => v != null && !(Array.isArray(v) && !v.length)));
-    if (Object.keys(clean).length) fs.writeFileSync(file, JSON.stringify(clean, null, 2) + "\n");
-    else fs.rmSync(file, { force: true });
-  };
+  if (Object.keys(toSave).length === 0) {
+    fs.rmSync(CONFIG_FILE, { force: true });
+  } else {
+    fs.writeFileSync(CONFIG_FILE, JSON.stringify(toSave, null, 2) + "\n");
+  }
+}
 
-  const outputDir = () => {
-    const dir = read().outputDir;
-    return dir ? path.resolve(dir) : defaultOutputDir;
-  };
+/** Thư mục lưu audio đang dùng. Đọc lại file mỗi lần vì người dùng đổi được bất cứ lúc nào. */
+export function getOutputDir(): string {
+  const dir = readConfig().outputDir;
+  if (!dir) return DEFAULT_OUTPUTS;
+  return path.resolve(dir);
+}
 
-  return {
-    outputDir,
-    outputDirs: () => [...new Set([outputDir(), ...(read().pastOutputDirs ?? []), defaultOutputDir].map((d) => path.resolve(d)))],
-    saveOutputDir(dir) {
-      const config = read();
-      const next = path.resolve(dir);
-      const past = [outputDir(), ...(config.pastOutputDirs ?? [])].filter((d) => path.resolve(d) !== next);
-      config.outputDir = next === defaultOutputDir ? undefined : next;
-      config.pastOutputDirs = [...new Set(past)].slice(0, MAX_PAST);
-      write(config);
-    },
-  };
+/** Mọi thư mục có thể chứa bài đã tạo: đang dùng trước, rồi các thư mục cũ, cuối cùng là mặc định. */
+export function getAllOutputDirs(): string[] {
+  const candidates = [getOutputDir(), ...(readConfig().pastOutputDirs ?? []), DEFAULT_OUTPUTS];
+
+  const result: string[] = [];
+  for (const dir of candidates) {
+    const fullPath = path.resolve(dir);
+    if (!result.includes(fullPath)) result.push(fullPath);
+  }
+  return result;
+}
+
+/** Đổi thư mục lưu audio. Thư mục đang dùng được chuyển vào danh sách thư mục cũ. */
+export function saveOutputDir(dir: string): void {
+  const config = readConfig();
+  const newDir = path.resolve(dir);
+
+  // Danh sách thư mục cũ mới: thư mục đang dùng lên đầu, bỏ trùng, bỏ chính thư mục vừa chọn.
+  const pastDirs: string[] = [];
+  for (const oldDir of [getOutputDir(), ...(config.pastOutputDirs ?? [])]) {
+    const isNewDir = path.resolve(oldDir) === newDir;
+    if (!isNewDir && !pastDirs.includes(oldDir)) pastDirs.push(oldDir);
+  }
+
+  // Chọn đúng thư mục mặc định thì không cần ghi lại.
+  config.outputDir = newDir === DEFAULT_OUTPUTS ? undefined : newDir;
+  config.pastOutputDirs = pastDirs.slice(0, MAX_PAST_DIRS);
+  writeConfig(config);
 }

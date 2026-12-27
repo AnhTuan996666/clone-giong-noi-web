@@ -1,8 +1,17 @@
-import { route } from "@/lib/server/http";
-import { ensure, isHexId } from "@/lib/server/validate";
+import { UserError } from "@/lib/server/errors";
+import { apiRoute, okResponse } from "@/lib/server/http";
+import { isHexId } from "@/lib/server/validate";
 import { removeVoice } from "@/lib/server/voices";
 
-export const DELETE = route<{ id: string }>(async (_req, { id }) => {
-  ensure(isHexId(id), "Giọng không hợp lệ.");
+// DELETE /api/voices/<mã giọng>   xoá giọng đã clone
+
+type Params = { id: string };
+
+export const DELETE = apiRoute<Params>(async (_req, { id }) => {
+  if (!isHexId(id)) {
+    throw new UserError("Giọng không hợp lệ.");
+  }
+
   await removeVoice(id);
+  return okResponse();
 });

@@ -3,31 +3,45 @@ import { removeOutputs } from "./outputs";
 import { VOICES } from "./paths";
 import { removePreview } from "./previews";
 
-interface VoiceFile {
+// Giọng đã clone: mỗi giọng một file data/voices/<mã>.json do Python tạo ra.
+
+/** Nội dung file giọng (chỉ những phần cần dùng ở đây). */
+interface VoiceJson {
   name?: string;
-  /** Các bản đọc thử ở trang Clone, xoá cùng giọng. */
+  /** Tên các bản đọc thử ở trang Clone, xoá cùng giọng. */
   trials?: string[];
 }
 
-const voiceFile = (id: string) => joinPath(VOICES, `${id}.json`);
-const readVoice = (id: string) => readJsonFile<VoiceFile>(voiceFile(id), {});
-
-/** Các giọng đã clone: [{ id, name }], xếp theo tên. */
-export async function listVoices(): Promise<{ id: string; name: string }[]> {
-  const files = (await listDir(VOICES)).filter((f) => f.endsWith(".json"));
-  const voices = await Promise.all(files.map(async (f) => {
-    const id = f.slice(0, -5);
-    const data = await readVoice(id);
-    return data.name ? { id, name: data.name } : null;
-  }));
-  return voices.filter((v) => v != null).sort((a, b) => a.name.localeCompare(b.name, "vi"));
+function voiceFile(id: string): string {
+  return joinPath(VOICES, `${id}.json`);
 }
 
-/** Xoá giọng cùng mọi thứ đi kèm: bản nghe thử và các bản đọc thử ở trang Clone. */
+function readVoiceFile(id: string): Promise<VoiceJson> {
+  return readJsonFile<VoiceJson>(voiceFile(id), {});
+}
+
+/** Các giọng đã clone, xếp theo tên. */
+export async function listVoices(): Promise<{ id: string; name: string }[]> {
+  const fileNames = (await listDir(VOICES)).filter((fileName) => fileName.endsWith(".json"));
+
+  const voices: { id: string; name: string }[] = [];
+  for (const fileName of fileNames) {
+    const id = fileName.replace(/\.json$/, "");
+    const data = await readVoiceFile(id);
+    if (data.name) voices.push({ id, name: data.name });
+  }
+
+  voices.sort((a, b) => a.name.localeCompare(b.name, "vi"));
+  return voices;
+}
+
+/** Xoá giọng cùng những thứ đi kèm: các bản đọc thử ở trang Clone và bản nghe thử. */
 export async function removeVoice(id: string): Promise<void> {
-  const data = await readVoice(id);
+  const data = await readVoiceFile(id);
+
   await removeFile(voiceFile(id));
   await removeOutputs(Array.isArray(data.trials) ? data.trials : []);
-  // Giọng mới cùng tên sau này không được phát nhầm bản nghe thử cũ.
+
+  // Xoá bản nghe thử để giọng mới cùng tên sau này không phát nhầm bản cũ.
   if (data.name) await removePreview(data.name, false);
 }

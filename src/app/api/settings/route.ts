@@ -1,7 +1,14 @@
-import { readJson, route } from "@/lib/server/http";
+import { apiRoute, readJsonBody } from "@/lib/server/http";
 import { getSettings, setOutputDir } from "@/lib/server/settings";
 
-export const GET = route(() => getSettings());
+// GET /api/settings   cài đặt hiện tại
+// PUT /api/settings   { outputDir }   đổi thư mục lưu audio, trả cài đặt mới
 
-// { outputDir }: thư mục lưu audio mới.
-export const PUT = route(async (req) => setOutputDir((await readJson(req)).outputDir));
+export const GET = apiRoute(async () => {
+  return Response.json(getSettings());
+});
+
+export const PUT = apiRoute(async (req) => {
+  const body = await readJsonBody(req);
+  return Response.json(setOutputDir(body.outputDir));
+});

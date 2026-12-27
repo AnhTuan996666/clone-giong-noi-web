@@ -1,16 +1,31 @@
 import fs from "node:fs";
+import { getAllOutputDirs } from "./config";
 import { joinPath, removeFile } from "./files";
-import { allOutputDirs } from "./paths";
 import { isOutputName } from "./validate";
 
-/** File MP3 của một bản đọc: tìm ở thư mục đang dùng trước, rồi các thư mục đã dùng trước đó. */
+// File audio đã tạo. Có thể nằm ở thư mục đang dùng hoặc thư mục đã dùng trước đó (xem config.ts).
+
+/** Đường dẫn file MP3 của một bản đọc. Không thấy ở đâu thì trả đường dẫn trong thư mục đang dùng. */
 export function outputFile(name: string): string {
-  const files = allOutputDirs().map((d) => joinPath(d, `${name}.mp3`));
-  return files.find((f) => fs.existsSync(f)) ?? files[0];
+  const dirs = getAllOutputDirs();
+  for (const dir of dirs) {
+    const filePath = joinPath(dir, `${name}.mp3`);
+    if (fs.existsSync(filePath)) return filePath;
+  }
+  return joinPath(dirs[0], `${name}.mp3`);
 }
 
-/** Xoá bản đọc khỏi ổ đĩa (cả WAV của bản cũ, nếu còn), ở mọi thư mục audio. */
+/** Xoá các bản đọc khỏi ổ đĩa, ở mọi thư mục audio. Xoá cả file WAV của các bản cũ nếu còn. */
 export async function removeOutputs(names: string[]): Promise<void> {
-  const files = allOutputDirs().flatMap((d) => names.filter(isOutputName).flatMap((n) => [`${n}.mp3`, `${n}.wav`].map((f) => joinPath(d, f))));
-  await Promise.all(files.map(removeFile));
+  const validNames = names.filter(isOutputName);
+
+  const filesToRemove: string[] = [];
+  for (const dir of getAllOutputDirs()) {
+    for (const name of validNames) {
+      filesToRemove.push(joinPath(dir, `${name}.mp3`));
+      filesToRemove.push(joinPath(dir, `${name}.wav`));
+    }
+  }
+
+  await Promise.all(filesToRemove.map(removeFile));
 }

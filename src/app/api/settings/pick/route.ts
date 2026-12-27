@@ -1,5 +1,10 @@
-import { route } from "@/lib/server/http";
-import { pickFolder } from "@/lib/server/settings";
+import { pickFolder } from "@/lib/server/folder-picker";
+import { apiRoute } from "@/lib/server/http";
 
+// POST /api/settings/pick
 // Mở hộp thoại chọn thư mục trên máy này, trả { path } (null nếu bấm Huỷ). Chưa lưu gì.
-export const POST = route(async () => ({ path: await pickFolder() }));
+
+export const POST = apiRoute(async () => {
+  const path = await pickFolder();
+  return Response.json({ path });
+});

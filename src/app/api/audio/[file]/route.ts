@@ -1,19 +1,31 @@
-import { route, sendFile } from "@/lib/server/http";
+import { UserError } from "@/lib/server/errors";
+import { apiRoute, okResponse, sendFile } from "@/lib/server/http";
 import { outputFile, removeOutputs } from "@/lib/server/outputs";
-import { ensure, isOutputName } from "@/lib/server/validate";
+import { isOutputName } from "@/lib/server/validate";
 
-const BAD_FILE = "File không hợp lệ.";
+// GET    /api/audio/<tên>.mp3        phát bản đọc (thêm ?tai để tải về máy)
+// DELETE /api/audio/<tên>            xoá bản đọc khỏi ổ đĩa
 
-// /api/audio/<tên>.mp3, thêm ?tai để tải về.
-export const GET = route<{ file: string }>((req, { file }) => {
+type Params = { file: string };
+
+export const GET = apiRoute<Params>(async (req, { file }) => {
   const name = file.replace(/\.mp3$/, "");
-  ensure(file.endsWith(".mp3") && isOutputName(name), BAD_FILE);
-  const download = new URL(req.url).searchParams.has("tai") ? `giong-noi-${file}` : undefined;
-  return sendFile(req, outputFile(name), { type: "audio/mpeg", download });
+  if (!file.endsWith(".mp3") || !isOutputName(name)) {
+    throw new UserError("File không hợp lệ.");
+  }
+
+  const wantsDownload = new URL(req.url).searchParams.has("tai");
+  return sendFile(req, outputFile(name), {
+    type: "audio/mpeg",
+    downloadName: wantsDownload ? `giong-noi-${file}` : undefined,
+  });
 });
 
-// /api/audio/<tên>: xoá bản đọc khỏi ổ đĩa.
-export const DELETE = route<{ file: string }>(async (_req, { file }) => {
-  ensure(isOutputName(file), BAD_FILE);
+export const DELETE = apiRoute<Params>(async (_req, { file }) => {
+  if (!isOutputName(file)) {
+    throw new UserError("File không hợp lệ.");
+  }
+
   await removeOutputs([file]);
+  return okResponse();
 });

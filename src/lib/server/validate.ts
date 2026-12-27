@@ -1,30 +1,47 @@
 import { UserError } from "./errors";
 
-// Kiểm tra tham số từ trình duyệt trước khi dùng. Sai thì ném UserError, route trả lỗi 400.
+// Kiểm tra dữ liệu trình duyệt gửi lên trước khi dùng.
 
-export const isOutputName = (s: string) => /^\d{8}-\d{6}-\d{6}$/.test(s); // 20261226-015217-595798
-export const isHexId = (s: string) => /^[0-9a-f]{16}$/.test(s); // mã giọng, mã bản nghe thử
-export const isJobId = (s: string) => /^[0-9a-f-]{36}$/.test(s);
-
-/** Điều kiện sai thì báo lỗi cho người dùng. */
-export function ensure(ok: unknown, message: string, status = 400): asserts ok {
-  if (!ok) throw new UserError(message, status);
+/** Tên bản đọc, vd. "20261226-015217-595798" (ngày-giờ-micro giây). */
+export function isOutputName(text: string): boolean {
+  return /^\d{8}-\d{6}-\d{6}$/.test(text);
 }
 
-/** Chuỗi không rỗng, không thì báo lỗi. */
-export function requireText(value: unknown, message: string): string {
-  ensure(typeof value === "string" && value.trim() !== "", message);
+/** Mã giọng hoặc mã bản nghe thử: 16 ký tự hex, vd. "04665d6f7b9a0468". */
+export function isHexId(text: string): boolean {
+  return /^[0-9a-f]{16}$/.test(text);
+}
+
+/** Mã công việc (UUID), vd. "1b4e28ba-2fa1-11d2-883f-0016d3cca427". */
+export function isJobId(text: string): boolean {
+  return /^[0-9a-f-]{36}$/.test(text);
+}
+
+/** Lấy chuỗi không rỗng. Không có thì báo lỗi `message` cho người dùng. */
+export function readText(value: unknown, message: string): string {
+  if (typeof value !== "string" || value.trim() === "") {
+    throw new UserError(message);
+  }
   return value;
 }
 
-export interface Range {
+export interface NumberRange {
   min: number;
   max: number;
   default: number;
 }
 
-/** Ép số về trong khoảng cho phép, không hợp lệ thì dùng mặc định. */
-export function clamp(value: unknown, range: Range): number {
-  const n = Number(value);
-  return value != null && value !== "" && Number.isFinite(n) ? Math.min(range.max, Math.max(range.min, n)) : range.default;
+/**
+ * Lấy một số trong khoảng cho phép.
+ * Không gửi hoặc không phải số thì dùng giá trị mặc định; lớn quá / nhỏ quá thì kéo về giới hạn.
+ */
+export function readNumber(value: unknown, range: NumberRange): number {
+  if (value === null || value === undefined || value === "") return range.default;
+
+  const number = Number(value);
+  if (!Number.isFinite(number)) return range.default;
+
+  if (number < range.min) return range.min;
+  if (number > range.max) return range.max;
+  return number;
 }

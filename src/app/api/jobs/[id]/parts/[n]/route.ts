@@ -1,11 +1,23 @@
+import { UserError } from "@/lib/server/errors";
 import { joinPath } from "@/lib/server/files";
-import { route, sendFile } from "@/lib/server/http";
+import { apiRoute, sendFile } from "@/lib/server/http";
 import { partsDir } from "@/lib/server/paths";
-import { ensure, isJobId } from "@/lib/server/validate";
+import { isJobId } from "@/lib/server/validate";
 
-// Từng đoạn đã đọc xong của một lần tạo, để trình phát phát ngay trong lúc đang tạo.
-export const GET = route<{ id: string; n: string }>((req, { id, n }) => {
-  ensure(isJobId(id) && /^\d{1,5}$/.test(n), "Đoạn không hợp lệ.");
-  return sendFile(req, joinPath(partsDir(id), `${Number(n)}.wav`),
-    { type: "audio/wav", cache: "no-store", missing: "Đoạn này chưa đọc xong." });
+// GET /api/jobs/<mã việc>/parts/<số>
+// Một đoạn đã đọc xong của lần tạo đang chạy, để trình duyệt phát ngay không chờ cả bài.
+
+type Params = { id: string; n: string };
+
+export const GET = apiRoute<Params>(async (req, { id, n: partNumber }) => {
+  if (!isJobId(id) || !/^\d{1,5}$/.test(partNumber)) {
+    throw new UserError("Đoạn không hợp lệ.");
+  }
+
+  const partFile = joinPath(partsDir(id), `${Number(partNumber)}.wav`);
+  return sendFile(req, partFile, {
+    type: "audio/wav",
+    cache: "no-store",
+    missingMessage: "Đoạn này chưa đọc xong.",
+  });
 });

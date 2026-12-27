@@ -3,40 +3,69 @@ import fs from "node:fs";
 import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import type { ReadableStream as NodeReadableStream } from "node:stream/web";
-import { CLONE_LIMITS as L } from "@/lib/constants";
+import { CLONE_LIMITS } from "@/lib/constants";
+import { UserError } from "@/lib/server/errors";
 import { joinPath } from "@/lib/server/files";
-import { route } from "@/lib/server/http";
+import { apiRoute } from "@/lib/server/http";
 import { TMP } from "@/lib/server/paths";
-import { clamp, ensure } from "@/lib/server/validate";
+import { readNumber } from "@/lib/server/validate";
 import { listVoices } from "@/lib/server/voices";
 import { runJob } from "@/lib/server/worker";
 
-export const GET = route(() => listVoices());
+// GET  /api/voices   danh sách giọng đã clone
+// POST /api/voices?name=...&consent=1&start=...&pace=...&denoise=...
+//      Clone giọng mới. Thân yêu cầu là file âm thanh mẫu.
+//      Trả { job: <mã việc> }, trình duyệt hỏi tiến độ ở /api/jobs/<mã việc>.
 
-// Clone giọng. Thân yêu cầu là file âm thanh, ghi thẳng ra đĩa nên file dài không chiếm RAM.
-export const POST = route(async (req) => {
-  const q = new URL(req.url).searchParams;
-  const name = (q.get("name") ?? "").trim().slice(0, L.nameMax);
-  const start = Number(q.get("start"));
-  ensure(name, "Chưa đặt tên giọng.");
-  ensure(q.get("consent") === "1", "Cần xác nhận đây là giọng của bạn, hoặc chủ giọng đã đồng ý.");
-  ensure(Number.isFinite(start) && start >= 0, "Điểm bắt đầu không hợp lệ.");
-  ensure(req.body, "Chưa có giọng mẫu.");
-  ensure(!(await listVoices()).some((v) => v.name === name), `Đã có giọng “${name}”. Hãy đặt tên khác.`);
-
-  fs.mkdirSync(TMP, { recursive: true });
-  const file = joinPath(TMP, `${randomUUID()}.tai-len`);
-  try {
-    await pipeline(Readable.fromWeb(req.body as unknown as NodeReadableStream), fs.createWriteStream(file));
-  } catch (e) {
-    fs.rmSync(file, { force: true });
-    throw e;
-  }
-  return {
-    job: runJob("clone", {
-      file, name, start, consent: true,
-      pace: clamp(q.get("pace"), L.pace),
-      denoise: q.get("denoise") !== "0",
-    }),
-  };
+export const GET = apiRoute(async () => {
+  return Response.json(await listVoices());
 });
+
+export const POST = apiRoute(async (req) => {
+  const query = new URL(req.url).searchParams;
+  const name = (query.get("name") ?? "").trim().slice(0, CLONE_LIMITS.nameMax);
+  const start = Number(query.get("start")); // giây bắt đầu lấy mẫu trong file
+
+  if (!name) {
+    throw new UserError("Chưa đặt tên giọng.");
+  }
+  if (query.get("consent") !== "1") {
+    throw new UserError("Cần xác nhận đây là giọng của bạn, hoặc chủ giọng đã đồng ý.");
+  }
+  if (!Number.isFinite(start) || start < 0) {
+    throw new UserError("Điểm bắt đầu không hợp lệ.");
+  }
+  if (!req.body) {
+    throw new UserError("Chưa có giọng mẫu.");
+  }
+  const voices = await listVoices();
+  if (voices.some((voice) => voice.name === name)) {
+    throw new UserError(`Đã có giọng “${name}”. Hãy đặt tên khác.`);
+  }
+
+  const uploadedFile = await saveUpload(req.body);
+  const job = runJob("clone", {
+    file: uploadedFile, // Python xoá file này khi clone xong
+    name,
+    start,
+    consent: true,
+    pace: readNumber(query.get("pace"), CLONE_LIMITS.pace),
+    denoise: query.get("denoise") !== "0",
+  });
+  return Response.json({ job });
+});
+
+/** Ghi file tải lên vào data/tam. Ghi thẳng ra đĩa từng phần, nên file dài cũng không chiếm RAM. */
+async function saveUpload(body: ReadableStream<Uint8Array>): Promise<string> {
+  fs.mkdirSync(TMP, { recursive: true });
+  const filePath = joinPath(TMP, `${randomUUID()}.tai-len`);
+
+  try {
+    const input = Readable.fromWeb(body as unknown as NodeReadableStream);
+    await pipeline(input, fs.createWriteStream(filePath));
+  } catch (error) {
+    fs.rmSync(filePath, { force: true }); // tải lên hỏng giữa chừng: bỏ file dở
+    throw error;
+  }
+  return filePath;
+}
