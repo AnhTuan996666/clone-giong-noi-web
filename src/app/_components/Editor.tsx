@@ -1,8 +1,8 @@
 "use client";
 
-import { type RefObject, useState } from "react";
+import type { RefObject } from "react";
 import { Icon } from "@/components/ui";
-import { useEditorStore } from "@/stores/editor-store";
+import { useTextInsert } from "@/hooks/use-text-insert";
 import { useQueueStore } from "@/stores/queue-store";
 import { selectVoice, useVoiceStore } from "@/stores/voice-store";
 
@@ -16,21 +16,10 @@ interface EditorProps {
 
 // Khung soạn văn bản: chèn chỗ ngắt, âm thanh, đếm ký tự và nút Tạo.
 export function Editor({ box, onGenerate }: EditorProps) {
-  const text = useEditorStore((s) => s.text);
-  const setText = useEditorStore((s) => s.setText);
+  const { text, setText, insert, clear, soundsOpen, toggleSounds } = useTextInsert(box);
   const hasVoice = useVoiceStore((s) => selectVoice(s) != null);
   const queued = useQueueStore((s) => s.queue.length > 0);
-  const [sounds, setSounds] = useState(false);
   const canGenerate = hasVoice && !!text.trim();
-
-  const insert = (tag: string) => {
-    const el = box.current;
-    if (!el) return;
-    const [a, b] = [el.selectionStart, el.selectionEnd];
-    setText(text.slice(0, a) + tag + text.slice(b));
-    setSounds(false);
-    requestAnimationFrame(() => { el.focus(); el.setSelectionRange(a + tag.length, a + tag.length); });
-  };
 
   return (
     <div className="card editor">
@@ -42,8 +31,8 @@ export function Editor({ box, onGenerate }: EditorProps) {
           <code>&lt;#&gt;</code> Ngắt
         </button>
         <div className="pop-wrap">
-          <button className="chip" aria-expanded={sounds} onClick={() => setSounds(!sounds)}><code>( )</code> Âm thanh</button>
-          {sounds && (
+          <button className="chip" aria-expanded={soundsOpen} onClick={toggleSounds}><code>( )</code> Âm thanh</button>
+          {soundsOpen && (
             <div className="pop" role="menu">
               {SOUNDS.map((t) => <button key={t} role="menuitem" onClick={() => insert(t)}>{t}</button>)}
               <p className="hint">Tính năng thử nghiệm</p>
@@ -52,7 +41,7 @@ export function Editor({ box, onGenerate }: EditorProps) {
         </div>
         <span className="count">{text.length.toLocaleString("vi-VN")} ký tự</span>
         <button className="icon-btn" aria-label="Xoá hết văn bản" title="Xoá hết văn bản" disabled={!text}
-          onClick={() => { setText(""); box.current?.focus(); }}>
+          onClick={clear}>
           {Icon.eraser}
         </button>
       </div>

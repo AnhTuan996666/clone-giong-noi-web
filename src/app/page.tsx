@@ -1,32 +1,16 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useRef, useState } from "react";
-import type { HistoryItem } from "@/lib/types";
 import { MODEL_NAME, ROUTES } from "@/lib/constants";
 import { TaskStatus } from "@/components";
 import { VoicePicker } from "@/components/voices";
-import { useSpeakActions } from "@/hooks/use-speak-actions";
-import { useAppStore } from "@/stores/app-store";
-import { useEditorStore } from "@/stores/editor-store";
-import { useHistoryStore } from "@/stores/history-store";
+import { useSpeakPage } from "@/hooks/use-speak-page";
 import { Editor, HistoryPanel, SettingsPanel } from "./_components";
 
 // Trang Đọc văn bản: khung soạn, tab Cài đặt / Lịch sử. Thanh phát nằm trong khung web (AppShell).
 export default function SpeakPage() {
   const router = useRouter();
-  const [picking, setPicking] = useState(false);
-  const box = useRef<HTMLTextAreaElement>(null);
-  const tab = useAppStore((s) => s.speakTab);
-  const setTab = useAppStore((s) => s.setSpeakTab);
-  const historyCount = useHistoryStore((s) => s.history.length);
-  const actions = useSpeakActions();
-
-  const generate = async () => { if (await actions.generate()) setTab("history"); };
-  const restore = (item: HistoryItem) => {
-    useEditorStore.getState().setText(item.text);
-    box.current?.focus();
-  };
+  const page = useSpeakPage();
 
   return (
     <>
@@ -36,23 +20,23 @@ export default function SpeakPage() {
       </div>
       <div className="workspace with-player">
         <div className="main-col">
-          <Editor box={box} onGenerate={generate} />
+          <Editor box={page.textBox} onGenerate={page.generate} />
           <div className="toast-wrap"><TaskStatus /></div>
         </div>
 
         <aside className="card panel" aria-label="Cài đặt và lịch sử">
           <div className="tabs" role="tablist">
-            <button role="tab" aria-selected={tab === "settings"} onClick={() => setTab("settings")}>Cài đặt</button>
-            <button role="tab" aria-selected={tab === "history"} onClick={() => setTab("history")}>
-              Lịch sử {historyCount > 0 && <span className="count-badge">{historyCount}</span>}
+            <button role="tab" aria-selected={page.tab === "settings"} onClick={() => page.setTab("settings")}>Cài đặt</button>
+            <button role="tab" aria-selected={page.tab === "history"} onClick={() => page.setTab("history")}>
+              Lịch sử {page.historyCount > 0 && <span className="count-badge">{page.historyCount}</span>}
             </button>
           </div>
-          <SettingsPanel hidden={tab !== "settings"} onPickVoice={() => setPicking(true)} />
-          <HistoryPanel hidden={tab !== "history"} onPlay={actions.play} onRemove={actions.remove} onRestore={restore} />
+          <SettingsPanel hidden={page.tab !== "settings"} onPickVoice={page.openPicker} />
+          <HistoryPanel hidden={page.tab !== "history"} onPlay={page.play} onRemove={page.remove} onRestore={page.restore} />
         </aside>
       </div>
 
-      <VoicePicker open={picking} onClose={() => setPicking(false)} onAdd={() => router.push(ROUTES.CLONE)} />
+      <VoicePicker open={page.pickerOpen} onClose={page.closePicker} onAdd={() => router.push(ROUTES.CLONE)} />
     </>
   );
 }

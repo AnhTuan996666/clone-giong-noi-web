@@ -1,11 +1,12 @@
 import type { ReactNode } from "react";
 
 // Mọi biểu tượng SVG của giao diện, nét 24×24.
-type Join = "round" | "miter" | undefined;
-const line = (d: ReactNode, width = 2, join: Join = "round") => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={width} strokeLinecap="round" strokeLinejoin={join} aria-hidden="true">{d}</svg>
+/** Biểu tượng vẽ bằng nét. sharp: góc nhọn thay vì góc bo tròn. */
+const line = (d: ReactNode, width = 2, sharp = false) => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={width} strokeLinecap="round"
+    strokeLinejoin={sharp ? undefined : "round"} aria-hidden="true">{d}</svg>
 );
-const thin = (d: ReactNode, width = 2) => line(d, width, undefined); // nét góc nhọn
+const thin = (d: ReactNode, width = 2) => line(d, width, true); // nét góc nhọn
 const solid = (d: ReactNode) => <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">{d}</svg>;
 const skip = (forward: boolean) => line(
   <>

@@ -2,11 +2,9 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import type { ReactNode } from "react";
+import type { NavItem } from "@/lib/types";
 import { APP_NAME, ROUTES } from "@/lib/constants";
 import { Icon } from "../ui";
-
-type NavItem = { group: string } | { href: string; label: string; icon: ReactNode };
 
 const NAV: NavItem[] = [
   { group: "Tạo giọng nói" },

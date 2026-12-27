@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, type ReactNode, type RefObject, useContext, useRef } from "react";
-import type { PlayerHandle } from "./Player";
+import type { PlayerHandle } from "@/lib/types";
 
 const PlayerContext = createContext<RefObject<PlayerHandle | null> | null>(null);
 

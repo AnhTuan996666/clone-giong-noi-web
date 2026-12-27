@@ -1,14 +1,13 @@
 "use client";
 
-import { useMemo, useState } from "react";
 import type { Voice } from "@/lib/types";
 import type { LibraryTab } from "@/stores/app-store";
-import { plain } from "@/lib/format";
+import { FILTERS, voiceTags } from "@/lib/voice-meta";
+import { useVoiceFilter } from "@/hooks/use-voice-filter";
 import { useVoicePreview } from "@/hooks/use-voice-preview";
 import { useVoices } from "@/hooks/use-voices";
 import { Icon } from "../ui";
 import { PreviewButton } from "./PreviewButton";
-import { FILTERS, voiceTags } from "./voice-meta";
 
 interface VoiceBrowserProps {
   tab: LibraryTab;
@@ -26,16 +25,8 @@ interface VoiceBrowserProps {
 export function VoiceBrowser({ tab, setTab, onUse, onAdd, active = true }: VoiceBrowserProps) {
   const { voices, presets, selected, busy, remove } = useVoices();
   const preview = useVoicePreview(active);
-  const [query, setQuery] = useState("");
-  const [filters, setFilters] = useState<string[]>([]);
-
   const list = tab === "mine" ? voices : presets;
-  const shown = useMemo(() => {
-    const q = plain(query.trim());
-    const tests = FILTERS.filter((f) => filters.includes(f.label));
-    return list.filter((v) => (!q || plain([v.name, ...voiceTags(v)].join(" ")).includes(q)) && tests.every((f) => f.test(v)));
-  }, [list, query, filters]);
-  const toggle = (label: string) => setFilters((old) => (old.includes(label) ? old.filter((x) => x !== label) : [...old, label]));
+  const { query, setQuery, shown, toggleFilter, isFilterOn } = useVoiceFilter(list);
 
   return (
     <div className="browser">
@@ -54,7 +45,7 @@ export function VoiceBrowser({ tab, setTab, onUse, onAdd, active = true }: Voice
         <div className="row filters">
           <span className="hint">Lọc:</span>
           {FILTERS.map((f) => (
-            <button key={f.label} className="chip" aria-pressed={filters.includes(f.label)} onClick={() => toggle(f.label)}>
+            <button key={f.label} className="chip" aria-pressed={isFilterOn(f.label)} onClick={() => toggleFilter(f.label)}>
               {f.label}
             </button>
           ))}

@@ -1,3 +1,5 @@
+import type { ReactNode } from "react";
+
 // Kiểu dữ liệu dùng chung giữa giao diện và API.
 
 /** Giọng: đã clone (preset = false) hoặc có sẵn trong model (preset = true, id dạng "mau:<tên>"). */
@@ -93,3 +95,24 @@ export interface Notice {
   text: string;
   error: boolean;
 }
+
+/** Điều khiển thanh phát từ ngoài (vd. bấm Phát trong Lịch sử). */
+export interface PlayerHandle {
+  play: () => void;
+  pause: () => void;
+  toggle: () => void;
+}
+
+/** Những gì thanh phát trực tiếp cần hiện. */
+export interface LiveView {
+  /** buffering: đang chờ đủ phần đệm; playing: đang phát. */
+  phase: "buffering" | "playing";
+  /** Giây đã phát. */
+  time: number;
+  /** Số giây âm thanh còn phải tạo trước khi phát; null khi chưa có đoạn nào. */
+  wait: number | null;
+  paused: boolean;
+}
+
+/** Một dòng trong thanh bên: tiêu đề nhóm, hoặc liên kết tới một trang. */
+export type NavItem = { group: string } | { href: string; label: string; icon: ReactNode };

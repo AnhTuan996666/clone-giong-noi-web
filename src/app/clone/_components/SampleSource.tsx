@@ -1,7 +1,7 @@
 "use client";
 
-import { type DragEvent, useState } from "react";
 import { Icon } from "@/components/ui";
+import { useFileDrop } from "@/hooks/use-file-drop";
 import type { Recorder } from "@/hooks/use-recorder";
 
 interface SampleSourceProps {
@@ -14,20 +14,12 @@ interface SampleSourceProps {
 
 // Hai cách đưa giọng mẫu vào: kéo thả / chọn file, hoặc thu âm.
 export function SampleSource({ maxMb, disabled, recorder, recordSeconds, onFile }: SampleSourceProps) {
-  const [dragging, setDragging] = useState(false);
   const blocked = disabled || recorder.recording;
-
-  const drop = (e: DragEvent) => {
-    e.preventDefault();
-    setDragging(false);
-    const f = e.dataTransfer.files?.[0];
-    if (f && !blocked) onFile(f);
-  };
+  const { dragging, dropProps } = useFileDrop(onFile, blocked);
 
   return (
     <div className="import">
-      <label className={`drop ${dragging ? "over" : ""} ${blocked ? "off" : ""}`}
-        onDragOver={(e) => { e.preventDefault(); setDragging(true); }} onDragLeave={() => setDragging(false)} onDrop={drop}>
+      <label className={`drop ${dragging ? "over" : ""} ${blocked ? "off" : ""}`} {...dropProps}>
         <span className="drop-icon">{Icon.inbox}</span>
         <b>Thêm hoặc kéo thả file</b>
         <small>MP3, WAV, M4A hoặc video MP4, tối đa {maxMb} MB</small>

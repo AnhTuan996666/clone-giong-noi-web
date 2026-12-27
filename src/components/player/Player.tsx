@@ -1,18 +1,12 @@
 "use client";
 
-import { type Ref, useEffect, useImperativeHandle, useRef, useState } from "react";
-import type { HistoryItem, LiveStream } from "@/lib/types";
+import type { Ref } from "react";
+import type { HistoryItem, LiveStream, PlayerHandle } from "@/lib/types";
+import { useAudioFile } from "@/hooks/use-audio-file";
 import { audioUrl } from "@/services/speech-api";
 import { Icon } from "../ui";
 import { LivePlayer } from "./LivePlayer";
 import { PlayerFrame, TimeBar } from "./PlayerFrame";
-
-/** Điều khiển thanh phát từ ngoài (vd. bấm Phát trong Lịch sử). */
-export interface PlayerHandle {
-  play: () => void;
-  pause: () => void;
-  toggle: () => void;
-}
 
 interface PlayerProps {
   /** Bản trong lịch sử, hoặc bản đang tạo để phát trực tiếp. */
@@ -24,42 +18,22 @@ interface PlayerProps {
 
 // Thanh phát: phát bản đang chọn trong lịch sử, hoặc phát trực tiếp bản đang tạo.
 export function Player({ item, onState, onStreamEnd, ref }: PlayerProps) {
-  const audio = useRef<HTMLAudioElement>(null);
-  const [time, setTime] = useState(0);
-  const [length, setLength] = useState(NaN);
-  const [playing, setPlaying] = useState(false);
-  const stream = item && "stream" in item ? item : null;
-  const file = item && !("stream" in item) ? item : null;
+  const { audioRef, audioEvents, time, length, playing, toggle, seek } = useAudioFile(ref, onState);
 
-  // Chỉ dùng ref nên các hàm này không đổi giữa các lần render.
-  const play = () => { audio.current?.play().catch(() => {}); };
-  const pause = () => audio.current?.pause();
-  const toggle = () => (audio.current?.paused ? play() : pause());
-  useImperativeHandle(ref, () => ({ play, pause, toggle }));
+  const isLive = item != null && "stream" in item;
+  if (isLive) {
+    return <LivePlayer key={item.stream} item={item} onState={onState} onEnd={onStreamEnd} />;
+  }
 
-  useEffect(() => { onState?.(playing); }, [playing, onState]);
-
-  if (stream) return <LivePlayer key={stream.stream} item={stream} onState={onState} onEnd={onStreamEnd} />;
-  if (!file) {
+  if (!item) {
     return <PlayerFrame item={null} main={{ label: "Phát", icon: Icon.play }} bar={<TimeBar time={0} length={0} />} />;
   }
 
-  const seek = (t: number) => {
-    const a = audio.current;
-    if (a) a.currentTime = Math.max(0, Math.min(t, a.duration || t));
-  };
-
   return (
-    <PlayerFrame item={file} main={{ label: playing ? "Tạm dừng" : "Phát", icon: playing ? Icon.pause : Icon.play, onClick: toggle }}
+    <PlayerFrame item={item} main={{ label: playing ? "Tạm dừng" : "Phát", icon: playing ? Icon.pause : Icon.play, onClick: toggle }}
       onBack={() => seek(time - 10)} onForward={() => seek(time + 10)}
-      bar={<TimeBar time={time} length={length} onSeek={seek} />} download={audioUrl(file.file, true)}>
-      {/* Đổi bài thì trình duyệt bắt đầu nạp lại (loadstart): đồng hồ về 0. */}
-      <audio ref={audio} src={audioUrl(file.file)} preload="metadata" autoPlay={!!file.auto}
-        onLoadStart={() => { setTime(0); setLength(NaN); }}
-        onTimeUpdate={(e) => setTime(e.currentTarget.currentTime)}
-        onLoadedMetadata={(e) => setLength(e.currentTarget.duration)}
-        onDurationChange={(e) => setLength(e.currentTarget.duration)}
-        onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} onEnded={() => setPlaying(false)} />
+      bar={<TimeBar time={time} length={length} onSeek={seek} />} download={audioUrl(item.file, true)}>
+      <audio ref={audioRef} src={audioUrl(item.file)} preload="metadata" autoPlay={!!item.auto} {...audioEvents} />
     </PlayerFrame>
   );
 }

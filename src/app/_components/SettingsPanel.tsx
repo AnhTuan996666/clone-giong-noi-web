@@ -4,7 +4,7 @@ import type { CSSProperties } from "react";
 import type { SpeakSettings } from "@/lib/types";
 import { SPEAK_LIMITS } from "@/lib/constants";
 import { Avatar, Icon } from "@/components/ui";
-import { voiceTags } from "@/components/voices";
+import { voiceTags } from "@/lib/voice-meta";
 import { selectSettingsChanged, useEditorStore } from "@/stores/editor-store";
 import { usePick } from "@/stores/use-pick";
 import { selectVoice, useVoiceStore } from "@/stores/voice-store";
